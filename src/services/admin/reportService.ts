@@ -108,6 +108,115 @@ export async function getExamResultsReport(examId: number): Promise<ExamResultsR
   return apiClient.get<ExamResultsReport>(`/api/reports/results?examId=${examId}`);
 }
 
+export interface PayrollReportRow {
+  payrollId: number;
+  staffId: number;
+  fullName: string;
+  designation: string;
+  basicSalary: number;
+  bonus: number;
+  deductions: number;
+  advanceDeduction: number;
+  netPayable: number;
+  paid: number;
+  remaining: number;
+  status: string;
+}
+
+export interface PayrollReport {
+  report: { title: string; month: string; generatedAt: string; generatedBy: string };
+  summary: {
+    salaries: number;
+    cancelled: number;
+    netPayable: number;
+    paid: number;
+    remaining: number;
+  };
+  data: PayrollReportRow[];
+}
+
+export interface DonationsReportRow {
+  id: number;
+  receiptNo: string;
+  date: string;
+  donor: string;
+  campaign: string;
+  amount: number;
+  method: string;
+  purpose: string | null;
+}
+
+export interface DonationsReport {
+  report: {
+    title: string;
+    fromDate: string;
+    toDate: string;
+    generatedAt: string;
+    generatedBy: string;
+  };
+  summary: { donations: number; totalAmount: number; byCampaign: Record<string, number> };
+  data: DonationsReportRow[];
+}
+
+export interface ExpensesReportRow {
+  id: number;
+  date: string;
+  category: string;
+  details: string;
+  amount: number;
+  fundedBy: string;
+}
+
+export interface ExpensesReport {
+  report: {
+    title: string;
+    fromDate: string;
+    toDate: string;
+    generatedAt: string;
+    generatedBy: string;
+  };
+  summary: { expenses: number; totalAmount: number; byCategory: Record<string, number> };
+  data: ExpensesReportRow[];
+}
+
+export async function getPayrollReport(month?: string): Promise<PayrollReport> {
+  const query = buildQuery({ month });
+  const suffix = query ? `?${query}` : "";
+  return apiClient.get<PayrollReport>(`/api/reports/payroll${suffix}`);
+}
+
+export async function getDonationsReport(params?: {
+  fromDate?: string;
+  toDate?: string;
+  donorId?: number;
+  fundraisingId?: number;
+}): Promise<DonationsReport> {
+  const query = buildQuery({
+    fromDate: params?.fromDate,
+    toDate: params?.toDate,
+    donorId: params?.donorId,
+    fundraisingId: params?.fundraisingId,
+  });
+  const suffix = query ? `?${query}` : "";
+  return apiClient.get<DonationsReport>(`/api/reports/donations${suffix}`);
+}
+
+export async function getExpensesReport(params?: {
+  fromDate?: string;
+  toDate?: string;
+  categoryId?: number;
+  fundedBy?: string;
+}): Promise<ExpensesReport> {
+  const query = buildQuery({
+    fromDate: params?.fromDate,
+    toDate: params?.toDate,
+    categoryId: params?.categoryId,
+    fundedBy: params?.fundedBy,
+  });
+  const suffix = query ? `?${query}` : "";
+  return apiClient.get<ExpensesReport>(`/api/reports/expenses${suffix}`);
+}
+
 export async function downloadReportCsv(
   endpoint: string,
   queryParams: Record<string, string | number | undefined>,

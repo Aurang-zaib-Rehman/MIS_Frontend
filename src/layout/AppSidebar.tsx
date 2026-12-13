@@ -21,6 +21,7 @@ import {
   TaskIcon,
   TimeIcon,
   UserCircleIcon,
+  UserMoneyIcon,
 } from "../icons";
 import { cn } from "../utils";
 
@@ -97,6 +98,26 @@ const navItems: NavItem[] = [
     icon: <PieChartIcon fontSize={24} />,
     name: "Academic Reports",
     path: "/admin/reports",
+  },
+  {
+    icon: <DollarLineIcon fontSize={24} />,
+    name: "Fees & Vouchers",
+    path: "/admin/fees",
+  },
+  {
+    icon: <UserMoneyIcon fontSize={24} />,
+    name: "Staff Payroll",
+    path: "/admin/payroll",
+  },
+  {
+    icon: <DollarLineIcon fontSize={24} />,
+    name: "Finance & Donations",
+    path: "/admin/finance",
+  },
+  {
+    icon: <ShootingStarIcon fontSize={24} />,
+    name: "Competitions",
+    path: "/admin/competitions",
   },
   {
     icon: <BellAltIcon fontSize={24} />,

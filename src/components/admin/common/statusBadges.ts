@@ -1,12 +1,16 @@
 import type {
   AnnouncementAudience,
   AttendanceStatus,
+  CampaignStatus,
   ClassSessionStatus,
+  CompetitionStatus,
   ExamStatus,
   ExitType,
+  PayrollStatus,
   ResultStatus,
   StaffStatus,
   StudentStatus,
+  VoucherStatus,
 } from "@/services/admin";
 
 export type BadgeColorToken =
@@ -70,5 +74,33 @@ export const RESULT_STATUS_BADGE: Record<ResultStatus, BadgeColorToken> = {
   Draft: "light",
   Submitted: "warning",
   Verified: "info",
+  Published: "success",
+};
+
+export const VOUCHER_STATUS_BADGE: Record<VoucherStatus, BadgeColorToken> = {
+  Pending: "warning",
+  Partial: "info",
+  Paid: "success",
+  Cancelled: "light",
+};
+
+export const PAYROLL_STATUS_BADGE: Record<PayrollStatus, BadgeColorToken> = {
+  Generated: "info",
+  "Partially Paid": "warning",
+  Paid: "success",
+  Cancelled: "light",
+};
+
+export const CAMPAIGN_STATUS_BADGE: Record<CampaignStatus, BadgeColorToken> = {
+  Planned: "light",
+  Active: "success",
+  Completed: "info",
+  Cancelled: "error",
+};
+
+export const COMPETITION_STATUS_BADGE: Record<CompetitionStatus, BadgeColorToken> = {
+  Upcoming: "info",
+  Ongoing: "warning",
+  Completed: "primary",
   Published: "success",
 };

@@ -19,7 +19,7 @@ import ChangePassword from "./pages/AuthPages/ChangePassword";
 import Unauthorized from "./pages/OtherPage/Unauthorized";
 
 // Dashboard & Internal Pages
-import DashboardHome from "./pages/Dashboard/Ecommerce";
+import DashboardHome from "./pages/Dashboard/Home";
 import AdminAttendancePage from "./pages/Admin/AdminAttendancePage";
 import AcademicSessionsPage from "./pages/Admin/AcademicSessionsPage";
 import AcademicsPage from "./pages/Admin/AcademicsPage";
@@ -32,6 +32,10 @@ import AttendanceManagementPage from "./pages/Admin/AttendanceManagementPage";
 import ExamsManagementPage from "./pages/Admin/ExamsManagementPage";
 import PromotionsPage from "./pages/Admin/PromotionsPage";
 import AcademicReportsPage from "./pages/Admin/AcademicReportsPage";
+import FeesManagementPage from "./pages/Admin/FeesManagementPage";
+import PayrollManagementPage from "./pages/Admin/PayrollManagementPage";
+import FinanceManagementPage from "./pages/Admin/FinanceManagementPage";
+import CompetitionsPage from "./pages/Admin/CompetitionsPage";
 import UserProfiles from "./pages/UserProfiles";
 import Calendar from "./pages/Calendar";
 import FormElements from "./pages/Forms/FormElements";
@@ -183,6 +187,40 @@ export default function App() {
               element={
                 <ProtectedRoute requiredRoles={["ADMIN"]}>
                   <AcademicReportsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin Portal - Phase 5 Modules (ADMIN only) */}
+            <Route
+              path="/admin/fees"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <FeesManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/payroll"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <PayrollManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/finance"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <FinanceManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/competitions"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <CompetitionsPage />
                 </ProtectedRoute>
               }
             />

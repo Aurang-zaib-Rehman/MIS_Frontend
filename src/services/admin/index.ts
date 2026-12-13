@@ -12,6 +12,11 @@ export * from "./attendanceAdminService";
 export * from "./examService";
 export * from "./promotionService";
 export * from "./reportService";
+export * from "./feeService";
+export * from "./payrollService";
+export * from "./financeService";
+export * from "./competitionService";
+export * from "./dashboardService";
 
 export function getApiErrorMessage(
   error: unknown,
@@ -40,6 +45,27 @@ export function formatDisplayDate(value?: string | null): string {
   const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(dt);
+}
+
+export function formatCurrency(amount: number | null | undefined): string {
+  const num = Number(amount ?? 0);
+  if (!Number.isFinite(num)) return "Rs. 0";
+  return `Rs. ${new Intl.NumberFormat("en-PK", {
+    maximumFractionDigits: 2,
+  }).format(num)}`;
+}
+
+export function formatMonthLabel(monthValue?: string | null): string {
+  if (!monthValue) return "-";
+  const ym = monthValue.slice(0, 7);
+  const [y, m] = ym.split("-").map(Number);
+  if (!y || !m) return monthValue;
+  const dt = new Date(Date.UTC(y, m - 1, 1));
+  return new Intl.DateTimeFormat("en-GB", {
     month: "short",
     year: "numeric",
     timeZone: "UTC",
