@@ -1,226 +1,124 @@
-# TailAdmin React - Free React Tailwind Admin Dashboard Template
+# Madrassa Management Information System (MIS) - Frontend
 
-TailAdmin is a free and open-source admin dashboard template built on **React and Tailwind CSS**, providing developers
-with everything they need to create a comprehensive, data-driven back-end,
-dashboard, or admin panel solution for upcoming web projects.
+Web application client for **Madrasa Uloom-e-Islamia**, providing a public institutional website and role-based internal portals for **Administrators**, **Teachers**, and **Students**. Built to replace paper registers with a centralized, audit-ready system covering academics, admissions, attendance, examinations, fee collection, payroll, donations, expenses, and competitions.
 
-With TailAdmin, you get access to all the necessary dashboard UI components, elements, and pages required to build a
-feature-rich and complete dashboard or admin panel. Whether you're building dashboard or admin panel for a complex web
-application or a simple website, TailAdmin is the perfect solution to help you get up and running quickly.
+---
 
-![TailAdmin React.js Dashboard Preview](./banner.png)
+## Tech Stack
 
-## Overview
+- **Framework:** React 19 + TypeScript 5.8 + Vite 8
+- **Routing:** React Router 8 (role-based route guards + route-level `React.lazy` code splitting)
+- **Styling:** Tailwind CSS v4 (light/dark themes and print-ready A4 layouts)
+- **Calendar:** FullCalendar 7 (`@fullcalendar/react` + `temporal-polyfill`)
+- **Animations & i18n:** Framer Motion, i18next / react-i18next
+- **Security & HTTP Layer:** Centralized `apiClient`, Content Security Policy (CSP), and reusable input/file sanitization primitives
 
-TailAdmin provides essential UI components and layouts for building feature-rich, data-driven admin dashboards and
-control panels. It's built on:
+---
 
-- React 19
-- TypeScript
-- Tailwind CSS v4
+## Role-Based Portals & Modules
 
-### Quick Links
+### Public Website
+- Home, About, Courses, Faculty/Teachers, Admission Process Timeline & Eligibility, Fundraising Information, and Contact page.
 
-- [✨ Visit Website](https://tailadmin.com)
-- [📄 Documentation](https://tailadmin.com/docs)
-- [⬇️ Download](https://tailadmin.com/download)
-- [🖌️ Figma Design File (Community Edition)](https://www.figma.com/community/file/1214477970819985778)
-- [⚡ Get PRO Version](https://tailadmin.com/pricing)
+### Admin Portal (`/dashboard`, `/admin/*`)
+- **Live Admin Dashboard (`/dashboard`):** Monthly selector with live student/staff counts, today's attendance percentages, fund balance, monthly fee billing vs. collection, overdue alerts, payroll status, active fundraising progress, competitions summary, announcements, and upcoming calendar events.
+- **Academic Setup:** Academic Sessions (`/admin/sessions`), Departments, Darjas & Subjects (`/admin/academics`), Rooms (`/admin/rooms`), Announcements (`/admin/announcements`), and Live Academic Calendar (`/calendar`).
+- **People & Admissions:** Staff & Teachers management (`/admin/staff`) and Student Admissions, Guardians, Enrollments, Transfers, Exit (`Kharij`) Records, and Portal Account Access (`/admin/students`).
+- **Timetable & Attendance:** Teacher-Subject Assignments, Clash-Free Weekly Timetable, and Dated Class Sessions (`/admin/timetable`), plus Staff Daily Attendance, Monthly Summaries, and Student Class Attendance (`/admin/attendance`).
+- **Examinations & Promotions:** Exam scheduling, paper setup, Marks Verification, Send-Back, Publishing, and Audited Post-Publication Mark Corrections (`/admin/exams`), Annual Promotions / Retain / Graduation (`/admin/promotions`), and Printable Attendance & Exam Result Cards (`/admin/reports`).
+- **Finance, Fees, Payroll & Competitions:**
+  - **Fees & Vouchers (`/admin/fees`):** Darja/Department fee structures, monthly voucher generation, discounts, cancellations, partial/full payments, isolated printable A4 vouchers/receipts, and printable Dues/Defaulters/Collection reports.
+  - **Staff Payroll (`/admin/payroll`):** Monthly payroll generation (with optional absence deductions), bonus/deduction adjustments, salary disbursements, printable A4 individual salary slips, and printable + CSV monthly payroll reports.
+  - **Finance & Donations (`/admin/finance`):** Donors, fundraising campaigns, donation recording with printable receipts, expense categories, funding-source-validated expenses, 12-month cashflow, and printable + CSV Donations and Expenses reports.
+  - **Competitions (`/admin/competitions`):** Criteria setup, judging panel assignment, student registration/withdrawal, lifecycle transitions, and result publishing.
 
-### Demos
+### Teacher Portal (`/teacher/*`)
+- Teacher Dashboard, Assigned Subjects & Class Rosters, Weekly Timetable, Class Attendance Marking, Exam Marks Entry & Submission, Competition Judging, Personal Attendance & Salary Slips, Profile, and Notices.
 
-- [Free Version](https://free-react-demo.tailadmin.com/)
-- [Pro Version](https://react-demo.tailadmin.com)
+### Student Portal (`/student/*`)
+- Student Dashboard, Profile, Enrolled Subjects, Timetable, Attendance History, Published Exam Results, Fee Vouchers & Payment Receipts, Competitions, and Announcements.
 
-### Other Versions
+---
 
-- [HTML Version](https://github.com/TailAdmin/tailadmin-free-tailwind-dashboard-template)
-- [Next.js Version](https://github.com/TailAdmin/free-nextjs-admin-dashboard)
-- [Vue.js Version](https://github.com/TailAdmin/vue-tailwind-admin-dashboard)
-- [Angular Version](https://github.com/TailAdmin/free-angular-tailwind-dashboard)
-- [Laravel Version](https://github.com/TailAdmin/tailadmin-laravel)
+## Architecture & Security Highlights
 
-## Installation
+- **Centralized API Client (`src/services/apiClient.ts`):**
+  - Attaches JWT Bearer tokens from `localStorage` ("Keep me logged in") or `sessionStorage`.
+  - Automatically sanitizes outgoing JSON payloads (while preserving password fields untouched).
+  - Applies `AbortController` request timeouts, normalizes network/offline/HTTP errors into `ApiError`, preserves valid sessions on `403` mandatory password changes, and dispatches `madrassa:auth-expired` on `401` to sign users out cleanly.
+- **Crash Resilience & Reusable Hooks:**
+  - Global `AppErrorBoundary` wraps the app root so unexpected runtime errors render a clean recovery card instead of a blank screen.
+  - `ApiErrorAlert` and `useAsyncQuery` standardize error display, validation detail lists, retry actions, and abort-safe async data loading.
+- **Route-Level Code Splitting:**
+  - All portal pages and calendar views load on demand via `React.lazy` and `<Suspense fallback={<PageLoader />}>`, keeping the initial JavaScript bundle fast.
+- **Input & File Upload Defense (`src/components/security/`, `src/utils/security/`):**
+  - Drop-in `<SecureInput />`, `<SecureTextArea />`, and `<SecureFileUpload />` components guard against XSS, injection patterns, prototype pollution, double-extension filenames, and spoofed file magic bytes.
+  - Strict Content Security Policy (CSP) configured in `index.html`.
+- **A4 Printing & CSV Exports:**
+  - `PrintableReportLayout` and `@media print` rules in `src/index.css` produce clean A4 reports and isolated modal slips (Result Cards, Fee Vouchers, Salary Slips, Donation Receipts) alongside authenticated CSV exports.
 
-### Prerequisites
+---
 
-To get started with TailAdmin, ensure you have the following prerequisites installed and set up:
+## Project Structure
 
-- Node.js 20.x or later
-
-### Cloning the Repository
-
-Clone the repository using the following command:
-
-```bash
-git clone https://github.com/TailAdmin/free-react-tailwind-admin-dashboard.git
+```text
+Frontend/
+├── index.html                  # App shell and Content Security Policy (CSP)
+├── .env.example                # Environment variable template
+└── src/
+    ├── App.tsx                 # Route definitions with RBAC guards and lazy loading
+    ├── main.tsx                # App bootstrap with Theme, Language, Auth, and ErrorBoundary
+    ├── config/                 # RBAC role-permission and route-access maps
+    ├── context/                # AuthContext, SidebarContext, ThemeContext, LanguageContext
+    ├── hooks/                  # useAsyncQuery, useDebouncedValue, useModal
+    ├── layout/                 # AppLayout, AppSidebar, AppHeader, PublicLayout
+    ├── components/
+    │   ├── admin/              # Reusable admin primitives (common/) and domain tabs/modals
+    │   ├── auth/               # ProtectedRoute, SignInForm
+    │   ├── calendar/           # FullCalendar wrapper and toolbar/modals
+    │   ├── common/             # AppErrorBoundary, PageLoader, ComponentCard, PageBreadCrumb, PageMeta
+    │   ├── public/             # Public website sections and cards
+    │   ├── security/           # SecureInput, SecureTextArea, SecureFileUpload
+    │   ├── student/            # Student portal components
+    │   ├── teacher/            # Teacher portal components
+    │   └── ui/                 # Base UI primitives (Alert, Badge, Button, Dropdown, Modal, Table)
+    ├── pages/                  # Route-level page components (Admin, Teacher, Student, Auth, Public)
+    ├── services/               # apiClient, authService, and modular services/admin/* clients
+    ├── types/                  # Shared TypeScript domain and auth interfaces
+    └── utils/                  # Security guards (inputGuard, fileGuard) and class helpers
 ```
 
-> Windows Users: place the repository near the root of your drive if you face issues while cloning.
+---
 
-1. Install dependencies:
+## Environment Setup & Local Development
 
-    ```bash
-    npm install
-    # or
-    yarn install
-    ```
+### Prerequisites
+- **Node.js 18+** and **npm**
+- Running **MIS_Backend** API server (default: `http://localhost:5000`)
 
-2. Start the development server:
-    ```bash
-    npm run dev
-    # or
-    yarn dev
-    ```
+### 1. Configure Environment Variables
+Copy `.env.example` to `.env` in `Frontend/`:
 
-## Components
+```env
+VITE_API_BASE_URL=http://localhost:5000
+```
 
-TailAdmin is a pre-designed starting point for building a web-based dashboard using React.js and Tailwind CSS. The
-template includes:
+> Never commit `.env` to Git. Only `.env.example` is tracked.
 
-- Sophisticated and accessible sidebar
-- Data visualization components
-- Prebuilt profile management and 404 page
-- Tables and Charts(Line and Bar)
-- Authentication forms and input elements
-- Alerts, Dropdowns, Modals, Buttons and more
-- FAQ & Accordion, Testimonials, and Carousels
-- Can't forget Dark Mode 🕶️
+### 2. Install Dependencies & Run
 
-All components are built with React and styled using Tailwind CSS for easy customization.
+```bash
+npm install
+npm run dev
+```
 
-## Feature Comparison
+The Vite development server starts at `http://localhost:5173`.
 
-### Free Version
+### Available Scripts
 
-- 1 Unique Dashboard
-- 35+ dashboard components
-- 50+ UI elements
-- Basic Figma design files
-- Community support
-
-### Pro Version
-
-- 7 Unique Dashboards: Analytics, Ecommerce, Marketing, CRM, SaaS, Stocks, Logistics (more coming soon)
-- 500+ dashboard components and UI elements
-- Complete Figma design file
-- Email support
-
-To learn more about pro version features and pricing, visit our [pricing page](https://tailadmin.com/pricing).
-
-## Changelog
-
-### Version 2.4.0 - [September 13, 2026]
-
-- Added Internationalization (Multi Language) support.
-- Updated complete template styles to support RTL.
-- Added Yearly View into calendar page.
-- Updated `maplibre-gl` implementation with `react-map-gl`.
-- Replaced `@react-jvectormap` with `jsvectormap`.
-- Added new requested components and fixed noted accessibility issues.
-- Updated project structure and component compositions for easy adaption.
-- Added AGENTS.md to easily work with AI Agents.
-- Updated all the packages and libraries to the latest versions. Also removed unused packages.
-
-### Version 2.3.1 - [May 23, 2026]
-
-- Added AI Settings page to configure models, keys, and token limits.
-- Added Maps page with MapLibre GL, Leaflet, and iframe styles.
-- Added Vector Maps page powered by AmCharts 5 geodata (World & USA).
-- Added Radar Charts page with 3 unique formats.
-- Added Radial Progress Charts page featuring 4 custom layout templates.
-- Introduced new Bar Charts Five & Six and Pie Charts Four & Five.
-
-### Version 2.3.0 - [April 28, 2026]
-
-- Added **AI Dashboard** with token usage and revenue tracking.
-- Added **Sales Dashboard** with retention and multi-channel analytics.
-- Added **Finance Dashboard** with cashflow and balance management.
-- Introduced **6 New Layout variations** for improved UI flexibility.
-- Integrated **Advanced Data Visualization** with 7+ new chart types.
-
-### Version 2.1.0 - [Dec 30, 2025]
-
-- Resolved Date Picker positioning and input issues in Charts.
-
-### Version 2.0.2 - [March 25, 2025]
-
-- Upgraded to React 19
-- Included overrides for packages to prevent peer dependency errors.
-- Migrated from react-flatpickr to flatpickr package for React 19 support
-
-### Version 2.0.1 - [February 27, 2025]
-
-#### Update Overview
-
-- Upgraded to Tailwind CSS v4 for better performance and efficiency.
-- Updated class usage to match the latest syntax and features.
-- Replaced deprecated class and optimized styles.
-
-#### Next Steps
-
-- Run npm install or yarn install to update dependencies.
-- Check for any style changes or compatibility issues.
-- Refer to the Tailwind CSS v4 [Migration Guide](https://tailwindcss.com/docs/upgrade-guide) on this release. if needed.
-- This update keeps the project up to date with the latest Tailwind improvements. 🚀
-
-### Version 2.0.0 - [February 2025]
-
-A major update with comprehensive redesign and modern React patterns implementation.
-
-#### Major Improvements
-
-- Complete UI redesign with modern React patterns
-- New features: collapsible sidebar, chat, and calendar
-- Improved performance and accessibility
-- Updated data visualization using ApexCharts
-
-#### Key Features
-
-- Redesigned dashboards (Ecommerce, Analytics, Marketing, CRM)
-- Enhanced navigation with React Router integration
-- Advanced tables with sorting and filtering
-- Calendar with drag-and-drop support
-- New UI components and improved existing ones
-
-#### Breaking Changes
-
-- Updated sidebar component API
-- Migrated charts to ApexCharts
-- Revised authentication system
-
-[Read more](https://tailadmin.com/docs/update-logs/react) on this release.
-
-### Version 1.3.7 - [June 20, 2024]
-
-#### Enhancements
-
-1. Remove Repetition of DefaultLayout in every Pages
-2. Add ClickOutside Component for reduce repeated functionality in Header Message, Notification and User Dropdowns.
-
-### Version 1.3.6 - [Jan 31, 2024]
-
-#### Enhancements
-
-1. Integrate flatpickr in [Date Picker/Form Elements]
-2. Change color after select an option [Select Element/Form Elements].
-3. Make it functional [Multiselect Dropdown/Form Elements].
-4. Make best value editable [Pricing Table One/Pricing Table].
-5. Rearrange Folder structure.
-
-### Version 1.2.0 - [Apr 28, 2023]
-
-- Add Typescript in TailAdmin React.
-
-### Version 1.0.0 - Initial Release - [Mar 13, 2023]
-
-- Initial release of TailAdmin React.
-
-## License
-
-TailAdmin React.js Free Version is released under the MIT License.
-
-## Support
-
-If you find this project helpful, please consider giving it a star on GitHub. Your support helps us continue developing
-and maintaining this template.
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Vite local development server with HMR |
+| `npm run build` | Run TypeScript type check (`tsc -b`) and build production bundle (`vite build`) |
+| `npm run lint` | Run ESLint across the project |
+| `npm run preview` | Preview the built production bundle locally |
