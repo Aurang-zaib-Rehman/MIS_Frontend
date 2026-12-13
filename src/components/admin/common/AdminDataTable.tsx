@@ -16,6 +16,7 @@ export interface AdminTableColumn<T> {
   header: string;
   align?: "start" | "end";
   className?: string;
+  headerClassName?: string;
   render: (row: T) => React.ReactNode;
 }
 
@@ -77,6 +78,7 @@ function AdminDataTable<T>({
                   className={cn(
                     "px-4 py-3 text-theme-xs font-medium uppercase text-gray-500 dark:text-gray-400",
                     col.align === "end" ? "text-end" : "text-start",
+                    col.headerClassName,
                   )}
                 >
                   {col.header}

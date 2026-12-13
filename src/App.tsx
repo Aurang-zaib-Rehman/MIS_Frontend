@@ -29,6 +29,9 @@ import StaffManagementPage from "./pages/Admin/StaffManagementPage";
 import StudentsManagementPage from "./pages/Admin/StudentsManagementPage";
 import TimetableManagementPage from "./pages/Admin/TimetableManagementPage";
 import AttendanceManagementPage from "./pages/Admin/AttendanceManagementPage";
+import ExamsManagementPage from "./pages/Admin/ExamsManagementPage";
+import PromotionsPage from "./pages/Admin/PromotionsPage";
+import AcademicReportsPage from "./pages/Admin/AcademicReportsPage";
 import UserProfiles from "./pages/UserProfiles";
 import Calendar from "./pages/Calendar";
 import FormElements from "./pages/Forms/FormElements";
@@ -154,6 +157,32 @@ export default function App() {
               element={
                 <ProtectedRoute requiredRoles={["ADMIN"]}>
                   <AttendanceManagementPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin Portal - Phase 4 Modules (ADMIN only) */}
+            <Route
+              path="/admin/exams"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <ExamsManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/promotions"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <PromotionsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/reports"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <AcademicReportsPage />
                 </ProtectedRoute>
               }
             />

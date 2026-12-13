@@ -2,7 +2,9 @@ import type {
   AnnouncementAudience,
   AttendanceStatus,
   ClassSessionStatus,
+  ExamStatus,
   ExitType,
+  ResultStatus,
   StaffStatus,
   StudentStatus,
 } from "@/services/admin";
@@ -56,4 +58,17 @@ export const ATTENDANCE_STATUS_BADGE: Record<AttendanceStatus, BadgeColorToken> 
   Late: "warning",
   Absent: "error",
   Leave: "info",
+};
+
+export const EXAM_STATUS_BADGE: Record<ExamStatus, BadgeColorToken> = {
+  Scheduled: "info",
+  Ongoing: "warning",
+  Completed: "success",
+};
+
+export const RESULT_STATUS_BADGE: Record<ResultStatus, BadgeColorToken> = {
+  Draft: "light",
+  Submitted: "warning",
+  Verified: "info",
+  Published: "success",
 };

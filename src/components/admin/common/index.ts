@@ -9,6 +9,8 @@ export { default as ModalFooter } from "./ModalFooter";
 export { default as OneTimeCredentialsModal } from "./OneTimeCredentialsModal";
 export type { OneTimeCredentialsData } from "./OneTimeCredentialsModal";
 export { default as PaginationBar } from "./PaginationBar";
+export { default as PrintableReportLayout } from "./PrintableReportLayout";
+export type { ReportMetadataItem } from "./PrintableReportLayout";
 export { default as TabSwitch } from "./TabSwitch";
 export type { TabOption } from "./TabSwitch";
 export * from "./statusBadges";

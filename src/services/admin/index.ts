@@ -9,6 +9,9 @@ export * from "./exitRecordService";
 export * from "./userAccessService";
 export * from "./timetableService";
 export * from "./attendanceAdminService";
+export * from "./examService";
+export * from "./promotionService";
+export * from "./reportService";
 
 export function getApiErrorMessage(
   error: unknown,

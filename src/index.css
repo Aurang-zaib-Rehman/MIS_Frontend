@@ -1153,3 +1153,74 @@ pre[class*="language-"].line-numbers {
     min-width: 580px;
   }
 }
+
+/* Printable A4 Reports & Slips */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #101828 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  aside,
+  header,
+  nav,
+  .print-hide {
+    display: none !important;
+  }
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .printable-report {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #101828 !important;
+  }
+
+  .printable-report table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .printable-report tr,
+  .printable-modal-sheet tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.print-modal-only * {
+    visibility: hidden !important;
+  }
+
+  body.print-modal-only .printable-modal-sheet,
+  body.print-modal-only .printable-modal-sheet * {
+    visibility: visible !important;
+  }
+
+  body.print-modal-only .printable-modal-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    color: #101828 !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+}
