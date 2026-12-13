@@ -6,6 +6,7 @@ import { FormDateInput, FormSelect, ModalFooter } from "@/components/admin/commo
 import {
   formatCurrency,
   getApiErrorMessage,
+  getLocalIsoDate,
   PAYMENT_METHODS,
   paySalary,
   type PaymentMethod,
@@ -25,7 +26,7 @@ const PaySalaryModal: React.FC<PaySalaryModalProps> = ({
 }) => {
   const [amountPaid, setAmountPaid] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("Cash");
-  const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [paymentDate, setPaymentDate] = useState(() => getLocalIsoDate());
   const [remarks, setRemarks] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,7 +39,7 @@ const PaySalaryModal: React.FC<PaySalaryModalProps> = ({
       if (!active) return;
       setAmountPaid(String(payroll.remaining));
       setMethod("Cash");
-      setPaymentDate(new Date().toISOString().slice(0, 10));
+      setPaymentDate(getLocalIsoDate());
       setRemarks("");
       setFormError(null);
     };

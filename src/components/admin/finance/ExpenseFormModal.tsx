@@ -8,6 +8,7 @@ import {
   EXPENSE_FUNDING_SOURCES,
   formatCurrency,
   getApiErrorMessage,
+  getLocalIsoDate,
   type CampaignRecord,
   type DonationRecord,
   type ExpenseCategoryRecord,
@@ -36,7 +37,7 @@ const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
   const [fundedBy, setFundedBy] = useState<ExpenseFundingSource>("Fee Collection");
   const [donationId, setDonationId] = useState("");
   const [fundraisingId, setFundraisingId] = useState("");
-  const [expenseDate, setExpenseDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [expenseDate, setExpenseDate] = useState(() => getLocalIsoDate());
   const [details, setDetails] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,7 +53,7 @@ const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
       setFundedBy("Fee Collection");
       setDonationId("");
       setFundraisingId("");
-      setExpenseDate(new Date().toISOString().slice(0, 10));
+      setExpenseDate(getLocalIsoDate());
       setDetails("");
       setFormError(null);
     };

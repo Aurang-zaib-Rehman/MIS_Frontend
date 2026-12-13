@@ -6,6 +6,7 @@ import { FormDateInput, FormSelect, ModalFooter } from "@/components/admin/commo
 import {
   createDonation,
   getApiErrorMessage,
+  getLocalIsoDate,
   PAYMENT_METHODS,
   type CampaignRecord,
   type DonationRecord,
@@ -31,7 +32,7 @@ const DonationFormModal: React.FC<DonationFormModalProps> = ({
   const [donorId, setDonorId] = useState("");
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
-  const [donationDate, setDonationDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [donationDate, setDonationDate] = useState(() => getLocalIsoDate());
   const [fundraisingId, setFundraisingId] = useState("");
   const [purpose, setPurpose] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -46,7 +47,7 @@ const DonationFormModal: React.FC<DonationFormModalProps> = ({
       setDonorId(donors[0] ? String(donors[0].id) : "");
       setAmount("");
       setPaymentMethod("Cash");
-      setDonationDate(new Date().toISOString().slice(0, 10));
+      setDonationDate(getLocalIsoDate());
       setFundraisingId("");
       setPurpose("");
       setFormError(null);

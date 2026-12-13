@@ -27,9 +27,17 @@ export const StaffStatusModal: React.FC<StaffStatusModalProps> = ({
   onClose,
   onSaved,
 }) => {
+  const staffKey = staff ? `${staff.id}-${staff.status}` : "closed";
+  const [prevStaffKey, setPrevStaffKey] = useState(staffKey);
   const [status, setStatus] = useState<StaffStatus>(staff?.status ?? "Active");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  if (staffKey !== prevStaffKey) {
+    setPrevStaffKey(staffKey);
+    setStatus(staff?.status ?? "Active");
+    setError(null);
+  }
 
   if (!staff) return null;
 

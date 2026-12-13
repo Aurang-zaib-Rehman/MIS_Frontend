@@ -6,7 +6,7 @@ import type { StudentProfileData } from "@/services/studentService";
 
 interface StudentProfileHeaderProps {
   profile: StudentProfileData | null;
-  onEditClick: () => void;
+  onEditClick?: () => void;
   onPrintClick: () => void;
 }
 
@@ -47,21 +47,23 @@ export const StudentProfileHeader: React.FC<StudentProfileHeaderProps> = ({
               )}
             </div>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {profile?.email} &bull; Jamia Madrassa Uloom-e-Islamia
+              {profile?.email ? `${profile.email} • ` : ""}Jamia Madrassa Uloom-e-Islamia
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onEditClick}
-            className="inline-flex items-center gap-1.5"
-          >
-            <PencilIcon className="size-4" />
-            <span>Edit Profile</span>
-          </Button>
+          {onEditClick && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onEditClick}
+              className="inline-flex items-center gap-1.5"
+            >
+              <PencilIcon className="size-4" />
+              <span>Edit Profile</span>
+            </Button>
+          )}
           <Button
             size="sm"
             onClick={onPrintClick}

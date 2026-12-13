@@ -8,6 +8,7 @@ import {
   CREATE_EXIT_TYPES,
   createExitRecord,
   getApiErrorMessage,
+  getLocalIsoDate,
   type CreateExitType,
   type StudentRecord,
 } from "@/services/admin";
@@ -24,7 +25,7 @@ const StudentExitSection: React.FC<StudentExitSectionProps> = ({
   onExitSaved,
 }) => {
   const [exitType, setExitType] = useState<CreateExitType>("Withdrawn");
-  const [exitDate, setExitDate] = useState(new Date().toISOString().slice(0, 10));
+  const [exitDate, setExitDate] = useState(() => getLocalIsoDate());
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [outstandingFees, setOutstandingFees] = useState<number | null>(null);

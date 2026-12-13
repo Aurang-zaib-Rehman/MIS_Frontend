@@ -7,6 +7,7 @@ import { FormDateInput, ModalFooter } from "@/components/admin/common";
 import {
   createStaff,
   getApiErrorMessage,
+  getLocalIsoDate,
   toIsoDateOnly,
   updateStaff,
   type CreatedAccountSummary,
@@ -38,7 +39,7 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
     basicSalary: editingStaff ? String(editingStaff.basicSalary) : "",
     hireDate: editingStaff
       ? toIsoDateOnly(editingStaff.hireDate)
-      : new Date().toISOString().slice(0, 10),
+      : getLocalIsoDate(),
     qualification: editingStaff?.qualification ?? "",
     address: editingStaff?.address ?? "",
     createAccount: true,

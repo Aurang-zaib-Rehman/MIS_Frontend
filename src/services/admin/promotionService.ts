@@ -52,7 +52,9 @@ interface RawCandidatesResponse extends PromotionCandidatesResponse {
 interface RawApplyResponse {
   status: string;
   message?: string;
-  summary: ApplyPromotionsSummary;
+  data?: ApplyPromotionsSummary & {
+    students?: unknown[];
+  };
 }
 
 export async function getPromotionCandidates(params: {
@@ -74,8 +76,13 @@ export async function getPromotionCandidates(params: {
 
 export async function applyPromotions(payload: ApplyPromotionsPayload) {
   const res = await apiClient.post<RawApplyResponse>("/api/promotions/apply", payload);
+  const summary: ApplyPromotionsSummary = {
+    promoted: res.data?.promoted ?? 0,
+    retained: res.data?.retained ?? 0,
+    graduated: res.data?.graduated ?? 0,
+  };
   return {
-    summary: res.summary,
+    summary,
     message: res.message ?? "Promotion decisions applied.",
   };
 }

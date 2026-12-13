@@ -65,7 +65,8 @@ export interface ExamResultsReport {
       startDate: string;
       darja: string;
       session: string;
-      subjects: string[];
+      subjects: number;
+      subjectTitles?: string[];
     };
     generatedAt: string;
     generatedBy: string;

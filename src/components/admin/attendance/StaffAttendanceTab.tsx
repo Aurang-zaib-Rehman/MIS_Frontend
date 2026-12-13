@@ -11,6 +11,7 @@ import { CheckCircleIcon, GroupIcon } from "@/icons";
 import {
   ATTENDANCE_STATUSES,
   getApiErrorMessage,
+  getLocalIsoDate,
   getStaffAttendanceDay,
   saveStaffAttendanceDay,
   type AttendanceStatus,
@@ -38,7 +39,7 @@ const StaffAttendanceTab: React.FC<StaffAttendanceTabProps> = ({
   onSuccess,
   onError,
 }) => {
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => getLocalIsoDate());
   const [rows, setRows] = useState<StaffAttendanceRow[]>([]);
   const [counts, setCounts] = useState<StaffAttendanceCounts>({
     Present: 0, Late: 0, Absent: 0, Leave: 0, notMarked: 0,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
@@ -22,15 +22,19 @@ export const StudentEditProfileModal: React.FC<StudentEditProfileModalProps> = (
   profile,
   onSave,
 }) => {
-  const [fullName, setFullName] = useState("");
-  const [guardianName, setGuardianName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [dob, setDob] = useState("");
-  const [address, setAddress] = useState("");
+  const syncKey = `${isOpen ? "open" : "closed"}-${profile?.userId ?? "none"}-${profile?.fullName ?? ""}-${profile?.phoneNumber ?? ""}-${profile?.address ?? ""}`;
+  const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
+
+  const [fullName, setFullName] = useState(profile?.fullName || "");
+  const [guardianName, setGuardianName] = useState(profile?.guardianName || "");
+  const [phone, setPhone] = useState(profile?.phoneNumber || "");
+  const [dob, setDob] = useState(profile?.dateOfBirth || "");
+  const [address, setAddress] = useState(profile?.address || "");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
     if (profile) {
       setFullName(profile.fullName || "");
       setGuardianName(profile.guardianName || "");
@@ -39,7 +43,7 @@ export const StudentEditProfileModal: React.FC<StudentEditProfileModalProps> = (
       setAddress(profile.address || "");
       setError(null);
     }
-  }, [profile, isOpen]);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

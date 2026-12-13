@@ -8,6 +8,7 @@ import {
 import { CalenderIcon } from "@/icons";
 import {
   getApiErrorMessage,
+  getLocalYearMonth,
   getStaffAttendanceSummary,
   type PaginationMeta,
   type StaffAttendanceSummaryRow,
@@ -20,7 +21,7 @@ interface StaffMonthlySummaryCardProps {
 const StaffMonthlySummaryCard: React.FC<StaffMonthlySummaryCardProps> = ({
   refreshSignal,
 }) => {
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(() => getLocalYearMonth());
   const [rows, setRows] = useState<StaffAttendanceSummaryRow[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1, limit: 15, total: 0, totalPages: 1,

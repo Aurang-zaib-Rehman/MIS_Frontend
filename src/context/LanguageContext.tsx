@@ -11,6 +11,7 @@ export type Language = {
   flag?: string;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AVAILABLE_LANGUAGES: Language[] = [
   { code: "en", name: "English", dir: "ltr" },
   { code: "ar", name: "العربية", dir: "rtl" },
@@ -85,6 +86,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useLanguage = () => {
   const context = useContext(LanguageContext);
   if (context === undefined) {

@@ -31,6 +31,7 @@ import {
   createCalendarEvent,
   deleteCalendarEvent,
   getApiErrorMessage,
+  getLocalIsoDate,
   listCalendarEvents,
   listSessions,
   toIsoDateOnly,
@@ -202,7 +203,7 @@ export default function CalendarPage() {
           sessions={sessions}
           onAddClick={() => {
             setSelectedEvent(null);
-            setInitialStartDate(new Date().toISOString().slice(0, 10));
+            setInitialStartDate(getLocalIsoDate());
             setInitialEndDate("");
             setModalError(null);
             modal.openModal();

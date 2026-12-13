@@ -1,5 +1,5 @@
 import { validateAndSanitizeField } from "@/utils/security";
-import type { CreateStudentPayload } from "@/services/admin";
+import { getLocalIsoDate, type CreateStudentPayload } from "@/services/admin";
 
 export interface AdmitFormValues {
   admissionNo: string;
@@ -29,7 +29,7 @@ export function createInitialAdmitValues(defaultDepartmentId: string): AdmitForm
     admissionNo: "",
     fullName: "",
     dateOfBirth: "",
-    admissionDate: new Date().toISOString().slice(0, 10),
+    admissionDate: getLocalIsoDate(),
     departmentId: defaultDepartmentId,
     monthlyFee: "0",
     cnicFormB: "",

@@ -13,6 +13,7 @@ import {
   enrollStudent,
   formatDisplayDate,
   getApiErrorMessage,
+  getLocalIsoDate,
   listEnrollments,
   transferEnrollment,
   type AcademicSession,
@@ -50,9 +51,7 @@ const StudentEnrollmentTab: React.FC<StudentEnrollmentTabProps> = ({
   const [selectedSessionId, setSelectedSessionId] = useState(
     activeSession ? String(activeSession.id) : "",
   );
-  const [enrollmentDate, setEnrollmentDate] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
+  const [enrollmentDate, setEnrollmentDate] = useState(() => getLocalIsoDate());
   const [remarks, setRemarks] = useState("");
 
   useEffect(() => {

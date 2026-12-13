@@ -14,6 +14,7 @@ import {
   changeTimetableSlot,
   createTimetableSlot,
   getApiErrorMessage,
+  getLocalIsoDate,
   type AcademicSession,
   type Course,
   type Darja,
@@ -70,9 +71,7 @@ const TimetableSlotModal: React.FC<TimetableSlotModalProps> = ({
   );
   const [startTime, setStartTime] = useState(editingSlot?.startTime ?? "08:00");
   const [endTime, setEndTime] = useState(editingSlot?.endTime ?? "08:45");
-  const [effectiveFrom, setEffectiveFrom] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
+  const [effectiveFrom, setEffectiveFrom] = useState(() => getLocalIsoDate());
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 

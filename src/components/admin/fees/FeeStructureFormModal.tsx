@@ -6,6 +6,7 @@ import { FormDateInput, FormSelect, ModalFooter } from "@/components/admin/commo
 import {
   createFeeStructure,
   getApiErrorMessage,
+  getLocalIsoDate,
   type Darja,
   type Department,
 } from "@/services/admin";
@@ -29,7 +30,7 @@ const FeeStructureFormModal: React.FC<FeeStructureFormModalProps> = ({
   const [darjaId, setDarjaId] = useState("");
   const [departmentId, setDepartmentId] = useState("");
   const [amount, setAmount] = useState("");
-  const [effectiveFrom, setEffectiveFrom] = useState(() => new Date().toISOString().slice(0, 10));
+  const [effectiveFrom, setEffectiveFrom] = useState(() => getLocalIsoDate());
   const [effectiveTo, setEffectiveTo] = useState("");
   const [description, setDescription] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -45,7 +46,7 @@ const FeeStructureFormModal: React.FC<FeeStructureFormModalProps> = ({
       setDarjaId(darjas[0] ? String(darjas[0].id) : "");
       setDepartmentId(departments[0] ? String(departments[0].id) : "");
       setAmount("");
-      setEffectiveFrom(new Date().toISOString().slice(0, 10));
+      setEffectiveFrom(getLocalIsoDate());
       setEffectiveTo("");
       setDescription("");
       setFormError(null);

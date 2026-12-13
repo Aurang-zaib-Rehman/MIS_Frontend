@@ -33,25 +33,26 @@ import {
 } from "./icons";
 import type { CalendarEvent, EventFormData } from "./types";
 import { useAuth } from "@/hooks/useAuth";
+import { getLocalIsoDate } from "@/services/admin";
 
 const INITIAL_EVENTS: CalendarEvent[] = [
   {
     id: "1",
     title: "Event Conf.",
-    start: new Date().toISOString().split("T")[0],
+    start: getLocalIsoDate(),
     extendedProps: { calendar: "Danger" },
   },
   {
     id: "2",
     title: "Meeting",
-    start: new Date(Date.now() + 86400000).toISOString().split("T")[0],
+    start: getLocalIsoDate(new Date(Date.now() + 86400000)),
     extendedProps: { calendar: "Success" },
   },
   {
     id: "3",
     title: "Workshop",
-    start: new Date(Date.now() + 172800000).toISOString().split("T")[0],
-    end: new Date(Date.now() + 259200000).toISOString().split("T")[0],
+    start: getLocalIsoDate(new Date(Date.now() + 172800000)),
+    end: getLocalIsoDate(new Date(Date.now() + 259200000)),
     extendedProps: { calendar: "Primary" },
   },
 ];

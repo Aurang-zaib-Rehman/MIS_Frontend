@@ -15,6 +15,7 @@ import {
   getDonationsReport,
   getExpensesReport,
   getFinanceSummary,
+  getLocalIsoDate,
   getMonthlyFinanceReport,
   type DonationsReport,
   type ExpensesReport,
@@ -34,9 +35,9 @@ const FinanceReportsTab: React.FC = () => {
   const [view, setView] = useState<FinReportView>("summary");
   const [fromDate, setFromDate] = useState(() => {
     const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+    return getLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), 1));
   });
-  const [toDate, setToDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [toDate, setToDate] = useState(() => getLocalIsoDate());
   const [year, setYear] = useState(() => String(new Date().getFullYear()));
   const [reloadKey, setReloadKey] = useState(0);
 

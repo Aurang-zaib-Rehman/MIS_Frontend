@@ -7,6 +7,7 @@ import {
   createFeePayment,
   formatCurrency,
   getApiErrorMessage,
+  getLocalIsoDate,
   PAYMENT_METHODS,
   type FeeVoucherRecord,
   type PaymentMethod,
@@ -25,7 +26,7 @@ const TakePaymentModal: React.FC<TakePaymentModalProps> = ({
 }) => {
   const [amountPaid, setAmountPaid] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
-  const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [paymentDate, setPaymentDate] = useState(() => getLocalIsoDate());
   const [referenceNo, setReferenceNo] = useState("");
   const [remarks, setRemarks] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -39,7 +40,7 @@ const TakePaymentModal: React.FC<TakePaymentModalProps> = ({
       if (!active) return;
       setAmountPaid(String(voucher.outstanding));
       setPaymentMethod("Cash");
-      setPaymentDate(new Date().toISOString().slice(0, 10));
+      setPaymentDate(getLocalIsoDate());
       setReferenceNo("");
       setRemarks("");
       setFormError(null);

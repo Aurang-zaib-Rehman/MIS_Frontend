@@ -105,10 +105,19 @@ const ExamResultsReportTab: React.FC = () => {
     ];
   }, [report]);
 
-  const subjectNames = useMemo(
-    () => report?.report.exam.subjects ?? [],
-    [report],
-  );
+  const subjectNames = useMemo<string[]>(() => {
+    const explicit = report?.report.exam.subjectTitles;
+    if (Array.isArray(explicit) && explicit.length > 0) {
+      return explicit;
+    }
+    const titles = new Set<string>();
+    for (const row of report?.data ?? []) {
+      for (const sub of row.subjects ?? []) {
+        if (sub.subject) titles.add(sub.subject);
+      }
+    }
+    return Array.from(titles).sort((a, b) => a.localeCompare(b));
+  }, [report]);
 
   const columns = useMemo<AdminTableColumn<ExamResultsReportRow>[]>(() => {
     const base: AdminTableColumn<ExamResultsReportRow>[] = [
@@ -138,7 +147,7 @@ const ExamResultsReportTab: React.FC = () => {
         key: `sub-${idx}`,
         header: subjectTitle,
         render: (row) => {
-          const item = row.subjects[idx];
+          const item = row.subjects.find((s) => s.subject === subjectTitle);
           if (!item || item.marksObtained === null) {
             return <span className="text-xs text-gray-400">-</span>;
           }

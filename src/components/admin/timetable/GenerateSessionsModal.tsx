@@ -9,6 +9,7 @@ import {
 import {
   generateClassSessions,
   getApiErrorMessage,
+  getLocalIsoDate,
   type AcademicSession,
   type Darja,
 } from "@/services/admin";
@@ -30,11 +31,9 @@ const GenerateSessionsModal: React.FC<GenerateSessionsModalProps> = ({
 }) => {
   const activeSession = sessions.find((s) => s.status === "Active");
 
-  const [fromDate, setFromDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [fromDate, setFromDate] = useState(() => getLocalIsoDate());
   const [toDate, setToDate] = useState(() =>
-    new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10),
+    getLocalIsoDate(new Date(Date.now() + 6 * 86400000)),
   );
   const [darjaId, setDarjaId] = useState("");
   const [sessionId, setSessionId] = useState(

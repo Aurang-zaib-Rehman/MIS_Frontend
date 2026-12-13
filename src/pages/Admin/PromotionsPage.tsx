@@ -10,6 +10,7 @@ import { ApiErrorAlert, ConfirmDialog, FormSelect } from "@/components/admin/com
 import {
   applyPromotions,
   getApiErrorMessage,
+  getLocalIsoDate,
   getPromotionCandidates,
   listDarjas,
   listSessions,
@@ -28,9 +29,7 @@ const PromotionsPage: React.FC = () => {
   const [sessionId, setSessionId] = useState("");
   const [darjaId, setDarjaId] = useState("");
   const [targetSessionId, setTargetSessionId] = useState("");
-  const [promotionDate, setPromotionDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [promotionDate, setPromotionDate] = useState(() => getLocalIsoDate());
 
   const [candidatesData, setCandidatesData] = useState<PromotionCandidatesResponse | null>(null);
   const [decisions, setDecisions] = useState<Record<number, PromotionAction | "">>({});

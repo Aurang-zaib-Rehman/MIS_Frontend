@@ -4,7 +4,7 @@ import type { StudentProfileData } from "@/services/studentService";
 
 interface StudentPersonalDetailsCardProps {
   profile: StudentProfileData | null;
-  onEditClick: () => void;
+  onEditClick?: () => void;
 }
 
 export const StudentPersonalDetailsCard: React.FC<StudentPersonalDetailsCardProps> = ({
@@ -13,18 +13,24 @@ export const StudentPersonalDetailsCard: React.FC<StudentPersonalDetailsCardProp
 }) => {
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 shadow-xs dark:border-gray-800 dark:bg-white/3">
-      <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 dark:border-gray-800">
         <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white">
           Personal Profile Details
         </h3>
-        <button
-          type="button"
-          onClick={onEditClick}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
-        >
-          <PencilIcon className="size-3.5" />
-          Edit Personal Info
-        </button>
+        {onEditClick ? (
+          <button
+            type="button"
+            onClick={onEditClick}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
+          >
+            <PencilIcon className="size-3.5" />
+            Edit Personal Info
+          </button>
+        ) : (
+          <span className="text-xs text-gray-500 dark:text-gray-400">
+            Contact administration to update profile details.
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -55,7 +61,9 @@ export const StudentPersonalDetailsCard: React.FC<StudentPersonalDetailsCardProp
             Email Address
           </p>
           <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
-            {profile?.email}
+            {profile?.email || (
+              <span className="italic text-gray-400">Not provided</span>
+            )}
           </p>
         </div>
 

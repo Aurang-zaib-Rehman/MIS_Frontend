@@ -14,6 +14,7 @@ import {
   downloadReportCsv,
   formatDisplayDate,
   getApiErrorMessage,
+  getLocalIsoDate,
   getStudentAttendanceReport,
   listCourses,
   type Course,
@@ -28,8 +29,8 @@ interface AttendanceReportTabProps {
 
 function defaultDateRange() {
   const now = new Date();
-  const to = now.toISOString().slice(0, 10);
-  const from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  const to = getLocalIsoDate(now);
+  const from = getLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), 1));
   return { from, to };
 }
 

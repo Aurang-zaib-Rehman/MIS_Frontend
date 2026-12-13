@@ -95,9 +95,7 @@ function mapPortalProfile(
   return {
     userId: Number(cached?.userId ?? raw.id),
     username,
-    email: username.includes("@")
-      ? username
-      : `${username}@madrassa.edu.pk`,
+    email: cached?.email ?? "",
     fullName: raw.fullName,
     phoneNumber: raw.contactNumber ?? null,
     emergencyContact: raw.emergencyContact ?? null,

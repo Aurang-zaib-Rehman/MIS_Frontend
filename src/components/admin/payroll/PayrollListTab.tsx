@@ -7,6 +7,7 @@ import Label from "@/components/form/Label";
 import { AdminDataTable, ApiErrorAlert, FormSelect } from "@/components/admin/common";
 import {
   formatCurrency,
+  getLocalYearMonth,
   listPayroll,
   PAYROLL_STATUSES,
   type PaginationMeta,
@@ -25,7 +26,7 @@ interface PayrollListTabProps {
 }
 
 const PayrollListTab: React.FC<PayrollListTabProps> = ({ staffList }) => {
-  const [defaultMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [defaultMonth] = useState(() => getLocalYearMonth());
   const [month, setMonth] = useState(defaultMonth);
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);

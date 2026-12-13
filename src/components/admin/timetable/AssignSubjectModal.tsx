@@ -9,6 +9,7 @@ import {
 import {
   createAssignment,
   getApiErrorMessage,
+  getLocalIsoDate,
   type AcademicSession,
   type Course,
   type Darja,
@@ -41,9 +42,7 @@ const AssignSubjectModal: React.FC<AssignSubjectModalProps> = ({
   const [darjaFilter, setDarjaFilter] = useState("");
   const [courseId, setCourseId] = useState("");
   const [staffId, setStaffId] = useState("");
-  const [assignedFrom, setAssignedFrom] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
+  const [assignedFrom, setAssignedFrom] = useState(() => getLocalIsoDate());
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 

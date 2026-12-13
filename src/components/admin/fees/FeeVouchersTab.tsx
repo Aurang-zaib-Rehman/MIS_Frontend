@@ -8,6 +8,7 @@ import { SecureInput } from "@/components/security";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { AdminDataTable, ApiErrorAlert, FormSelect } from "@/components/admin/common";
 import {
+  getLocalYearMonth,
   listFeeVouchers,
   VOUCHER_STATUSES,
   type Darja,
@@ -26,7 +27,7 @@ interface FeeVouchersTabProps {
 }
 
 const FeeVouchersTab: React.FC<FeeVouchersTabProps> = ({ darjas }) => {
-  const [defaultMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [defaultMonth] = useState(() => getLocalYearMonth());
   const [month, setMonth] = useState(defaultMonth);
   const [status, setStatus] = useState("");
   const [darjaId, setDarjaId] = useState("");

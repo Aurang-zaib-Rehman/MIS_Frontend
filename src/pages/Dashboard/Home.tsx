@@ -8,13 +8,14 @@ import {
   formatDisplayDate,
   formatMonthLabel,
   getAdminDashboard,
+  getLocalYearMonth,
 } from "@/services/admin";
 import DashboardMetricCard from "@/components/admin/dashboard/DashboardMetricCard";
 import DashboardFinanceCards from "@/components/admin/dashboard/DashboardFinanceCards";
 import DashboardInsightsRow from "@/components/admin/dashboard/DashboardInsightsRow";
 
 const Home: React.FC = () => {
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(() => getLocalYearMonth());
 
   const { data, loading, error, reload } = useAsyncQuery(
     () => getAdminDashboard(month || undefined),

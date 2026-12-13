@@ -242,7 +242,12 @@ const StaffManagementPage: React.FC = () => {
         }}
       />
 
-      <StaffStatusModal key={statusTarget?.id ?? "none-status"} staff={statusTarget} onClose={() => setStatusTarget(null)} onSaved={(msg) => reload(msg)} />
+      <StaffStatusModal
+        key={statusTarget ? `${statusTarget.id}-${statusTarget.status}` : "closed"}
+        staff={statusTarget}
+        onClose={() => setStatusTarget(null)}
+        onSaved={(msg) => reload(msg)}
+      />
 
       <StaffCreateLoginModal
         key={loginTarget?.id ?? "none-login"}

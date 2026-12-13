@@ -14,6 +14,7 @@ import {
   formatCurrency,
   formatMonthLabel,
   getApiErrorMessage,
+  getLocalYearMonth,
   getPayrollReport,
   type PayrollReport,
   type PayrollReportRow,
@@ -21,7 +22,7 @@ import {
 } from "@/services/admin";
 
 const PayrollReportTab: React.FC = () => {
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(() => getLocalYearMonth());
   const [report, setReport] = useState<PayrollReport | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isExporting, setIsExporting] = useState(false);

@@ -20,6 +20,7 @@ import {
   getFeeCollectionReport,
   getFeeDefaultersReport,
   getFeeDuesReport,
+  getLocalIsoDate,
   type Darja,
   type FeeCollectionReport,
   type FeeDefaulterRow,
@@ -44,9 +45,9 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
   const [darjaId, setDarjaId] = useState("");
   const [fromDate, setFromDate] = useState(() => {
     const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+    return getLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), 1));
   });
-  const [toDate, setToDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [toDate, setToDate] = useState(() => getLocalIsoDate());
 
   const [duesRows, setDuesRows] = useState<FeeDueRow[]>([]);
   const [duesTotals, setDuesTotals] = useState({ vouchers: 0, outstanding: 0 });

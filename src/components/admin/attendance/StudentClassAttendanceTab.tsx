@@ -13,6 +13,7 @@ import {
   CLASS_SESSION_STATUSES,
   formatDisplayDate,
   getApiErrorMessage,
+  getLocalIsoDate,
   listClassSessions,
   type ClassSessionRecord,
   type ClassSessionStatus,
@@ -34,7 +35,7 @@ const StudentClassAttendanceTab: React.FC<StudentClassAttendanceTabProps> = ({
   onSuccess,
   onError,
 }) => {
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => getLocalIsoDate());
   const [darjaFilter, setDarjaFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [rows, setRows] = useState<ClassSessionRecord[]>([]);

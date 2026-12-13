@@ -1,6 +1,7 @@
 import { Modal } from "@/components/ui/modal";
+import { getLocalIsoDate } from "@/services/admin";
 import { cn } from "@/utils";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   CALENDAR_EVENT_LEVELS,
   type CalendarEvent,
@@ -16,6 +17,35 @@ export interface CalendarEventModalProps {
   onSave: (data: EventFormData) => void;
 }
 
+function extractEventDate(value: CalendarEvent["start"]): string {
+  if (typeof value === "string") return value.split("T")[0];
+  if (value instanceof Date) return getLocalIsoDate(value);
+  return "";
+}
+
+function buildInitialEventFields(
+  selectedEvent: CalendarEvent | null,
+  initialStartDate: string,
+  initialEndDate: string,
+) {
+  if (selectedEvent) {
+    const startStr = extractEventDate(selectedEvent.start);
+    const endStr = extractEventDate(selectedEvent.end);
+    return {
+      title: (selectedEvent.title as string) || "",
+      startDate: startStr,
+      endDate: endStr || startStr,
+      level: selectedEvent.extendedProps?.calendar || "Primary",
+    };
+  }
+  return {
+    title: "",
+    startDate: initialStartDate,
+    endDate: initialEndDate || initialStartDate,
+    level: "Primary",
+  };
+}
+
 const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   isOpen,
   onClose,
@@ -24,36 +54,22 @@ const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   initialEndDate = "",
   onSave,
 }) => {
-  const [eventTitle, setEventTitle] = useState("");
-  const [eventStartDate, setEventStartDate] = useState("");
-  const [eventEndDate, setEventEndDate] = useState("");
-  const [eventLevel, setEventLevel] = useState("Primary");
+  const syncKey = `${isOpen ? "open" : "closed"}-${selectedEvent?.id ?? "new"}-${initialStartDate}-${initialEndDate}`;
+  const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
+  const initial = buildInitialEventFields(selectedEvent, initialStartDate, initialEndDate);
 
-  useEffect(() => {
-    if (selectedEvent) {
-      setEventTitle((selectedEvent.title as string) || "");
-      const startStr =
-        typeof selectedEvent.start === "string"
-          ? selectedEvent.start.split("T")[0]
-          : selectedEvent.start instanceof Date
-            ? selectedEvent.start.toISOString().split("T")[0]
-            : "";
-      const endStr =
-        typeof selectedEvent.end === "string"
-          ? selectedEvent.end.split("T")[0]
-          : selectedEvent.end instanceof Date
-            ? selectedEvent.end.toISOString().split("T")[0]
-            : "";
-      setEventStartDate(startStr);
-      setEventEndDate(endStr || startStr);
-      setEventLevel(selectedEvent.extendedProps?.calendar || "Primary");
-    } else {
-      setEventTitle("");
-      setEventStartDate(initialStartDate);
-      setEventEndDate(initialEndDate || initialStartDate);
-      setEventLevel("Primary");
-    }
-  }, [selectedEvent, initialStartDate, initialEndDate, isOpen]);
+  const [eventTitle, setEventTitle] = useState(initial.title);
+  const [eventStartDate, setEventStartDate] = useState(initial.startDate);
+  const [eventEndDate, setEventEndDate] = useState(initial.endDate);
+  const [eventLevel, setEventLevel] = useState(initial.level);
+
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
+    setEventTitle(initial.title);
+    setEventStartDate(initial.startDate);
+    setEventEndDate(initial.endDate);
+    setEventLevel(initial.level);
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

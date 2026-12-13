@@ -6,6 +6,7 @@ import { FormDateInput, FormSelect, ModalFooter } from "@/components/admin/commo
 import {
   createCompetition,
   getApiErrorMessage,
+  getLocalIsoDate,
   SCORING_POLICIES,
   toIsoDateOnly,
   updateCompetition,
@@ -27,9 +28,7 @@ const CompetitionFormModal: React.FC<CompetitionFormModalProps> = ({
   onSaved,
 }) => {
   const [title, setTitle] = useState("");
-  const [competitionDate, setCompetitionDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [competitionDate, setCompetitionDate] = useState(() => getLocalIsoDate());
   const [maxMarks, setMaxMarks] = useState("100");
   const [scoringPolicy, setScoringPolicy] = useState<ScoringPolicy>("Average");
   const [levelCategory, setLevelCategory] = useState("");
@@ -51,7 +50,7 @@ const CompetitionFormModal: React.FC<CompetitionFormModalProps> = ({
         setLevelCategory(editingCompetition.levelCategory ?? "");
       } else {
         setTitle("");
-        setCompetitionDate(new Date().toISOString().slice(0, 10));
+        setCompetitionDate(getLocalIsoDate());
         setMaxMarks("100");
         setScoringPolicy("Average");
         setLevelCategory("");

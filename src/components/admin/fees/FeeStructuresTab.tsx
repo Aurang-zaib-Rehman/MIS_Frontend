@@ -17,6 +17,7 @@ import {
   formatCurrency,
   formatDisplayDate,
   getApiErrorMessage,
+  getLocalIsoDate,
   listFeeStructures,
   type Darja,
   type Department,
@@ -47,7 +48,7 @@ const FeeStructuresTab: React.FC<FeeStructuresTabProps> = ({ departments, darjas
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [endingItem, setEndingItem] = useState<FeeStructureRecord | null>(null);
-  const [endDate, setEndDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [endDate, setEndDate] = useState(() => getLocalIsoDate());
   const [isEnding, setIsEnding] = useState(false);
 
   useEffect(() => {
@@ -151,7 +152,7 @@ const FeeStructuresTab: React.FC<FeeStructuresTabProps> = ({ departments, darjas
             size="sm"
             onClick={() => {
               setEndingItem(row);
-              setEndDate(new Date().toISOString().slice(0, 10));
+              setEndDate(getLocalIsoDate());
             }}
           >
             End Rate

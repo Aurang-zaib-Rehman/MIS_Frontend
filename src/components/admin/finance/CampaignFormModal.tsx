@@ -6,6 +6,7 @@ import { FormDateInput, ModalFooter } from "@/components/admin/common";
 import {
   createCampaign,
   getApiErrorMessage,
+  getLocalIsoDate,
   toIsoDateOnly,
   updateCampaign,
   type CampaignRecord,
@@ -26,7 +27,7 @@ const CampaignFormModal: React.FC<CampaignFormModalProps> = ({
 }) => {
   const [campaignTitle, setCampaignTitle] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(() => getLocalIsoDate());
   const [endDate, setEndDate] = useState("");
   const [description, setDescription] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -48,7 +49,7 @@ const CampaignFormModal: React.FC<CampaignFormModalProps> = ({
       } else {
         setCampaignTitle("");
         setTargetAmount("");
-        setStartDate(new Date().toISOString().slice(0, 10));
+        setStartDate(getLocalIsoDate());
         setEndDate("");
         setDescription("");
       }
