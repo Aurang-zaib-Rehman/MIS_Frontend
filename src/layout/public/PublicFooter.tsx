@@ -183,6 +183,8 @@ export const PublicFooter: React.FC = () => {
                 src="https://maps.google.com/maps?q=Mardan,%20Khyber%20Pakhtunkhwa,%20Pakistan&t=&z=13&ie=UTF8&iwloc=&output=embed"
                 className="size-full border-0"
                 loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
               ></iframe>
             </div>
           </div>
