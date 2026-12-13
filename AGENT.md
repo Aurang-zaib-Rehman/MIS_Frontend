@@ -144,3 +144,31 @@ import { SecureFileUpload, type VerifiedFileMeta } from "@/components/security";
    - Always inspect `git status` and `git diff --cached` before committing.
    - **NEVER** stage, commit, or push `.env`, `.env.*` (except `.env.example`), `node_modules/`, `dist/`, build logs (`*.log`), or temporary scratch scripts.
    - Confirm `.gitignore` remains intact and excludes all secrets and build artifacts.
+3. **Module Checkpoint Commits:**
+   - After each completed portal phase passes ESLint and `npm run build`, commit and push `Frontend/` to `MIS_Frontend` (`origin/main`) as a clean rollback checkpoint.
+
+---
+
+## 6. Code Architecture, Reusability & UI Copy Standards (MANDATORY)
+
+Every upcoming portal module and page in `Frontend/src/` **MUST** follow these engineering and UI standards:
+
+1. **Reuse Existing Primitives First:**
+   - Always reuse TailAdmin UI primitives (`ComponentCard`, `Modal`, `Badge`, `Button`, `Alert`, `Dropdown`, `Label`, `Checkbox`) and the shared Admin primitives in `@/components/admin/common`:
+     - `AdminDataTable` (declarative table with loading, empty state, and pagination)
+     - `FormSelect` & `FormDateInput` (controlled inputs reusing `Label.tsx` - never write raw `<select>` or `<input type="date">` with duplicated CSS constants)
+     - `EmptyState`, `PaginationBar`, `ConfirmDialog`, `TabSwitch`, `ModalFooter`, `OneTimeCredentialsModal`, and `statusBadges`
+   - Always reuse `useDebouncedValue` (`@/hooks/useDebouncedValue`) for debounced search inputs.
+2. **Strict File Modularity (Target <= 180 Lines):**
+   - Keep every page, component, hook, and service file focused on a single responsibility and concise (**target <= 180 lines**).
+   - Whenever a file grows past ~180 lines, extract inline modals, table action menus, form sections, or validation helpers into dedicated subcomponents/utilities.
+   - Keep API services organized cleanly per domain entity under `src/services/admin/` and re-export from `src/services/admin/index.ts`.
+3. **Crisp, Human-Friendly UI Copy:**
+   - Keep `ComponentCard` descriptions concise (5-8 words max) or omit them when the heading is self-explanatory.
+   - Remove redundant modal subtitles where field labels and placeholders already explain the input.
+   - **NEVER** use em-dashes (`—`), en-dashes (`–`), developer/database jargon (e.g., "row", "without code changes"), or multi-sentence instructional paragraphs in visible UI strings. Use `-` for empty cells/numeric ranges (e.g., `1-99`) and `to` for date ranges.
+4. **Security & Design System Integrity:**
+   - All text/email/phone/CNIC/numeric inputs and uploads must continue using `SecureInput`, `SecureTextArea`, `SecureFileUpload`, and `apiClient`.
+   - Use ONLY TailAdmin design tokens (`brand-*`, `gray-*`, `success-*`, `error-*`, `warning-*`, `blue-light-*`) with full dark-mode support.
+5. **Printable Reports & Slips:**
+   - All attendance summaries, fee vouchers/receipts, payroll slips, exam result cards, and financial reports must include a clean, print-ready A4 layout (`@media print` / `window.print()`) alongside CSV export where supported by the backend.

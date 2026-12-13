@@ -21,6 +21,14 @@ import Unauthorized from "./pages/OtherPage/Unauthorized";
 // Dashboard & Internal Pages
 import DashboardHome from "./pages/Dashboard/Ecommerce";
 import AdminAttendancePage from "./pages/Admin/AdminAttendancePage";
+import AcademicSessionsPage from "./pages/Admin/AcademicSessionsPage";
+import AcademicsPage from "./pages/Admin/AcademicsPage";
+import RoomsPage from "./pages/Admin/RoomsPage";
+import AnnouncementsPage from "./pages/Admin/AnnouncementsPage";
+import StaffManagementPage from "./pages/Admin/StaffManagementPage";
+import StudentsManagementPage from "./pages/Admin/StudentsManagementPage";
+import TimetableManagementPage from "./pages/Admin/TimetableManagementPage";
+import AttendanceManagementPage from "./pages/Admin/AttendanceManagementPage";
 import UserProfiles from "./pages/UserProfiles";
 import Calendar from "./pages/Calendar";
 import FormElements from "./pages/Forms/FormElements";
@@ -79,6 +87,76 @@ export default function App() {
           >
             <Route path="/dashboard" element={<DashboardHome />} />
             <Route path="/attendance" element={<AdminAttendancePage />} />
+
+            {/* Admin Portal — Phase 1 Modules (ADMIN only) */}
+            <Route
+              path="/admin/sessions"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <AcademicSessionsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/academics"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <AcademicsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/rooms"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <RoomsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/announcements"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <AnnouncementsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin Portal — Phase 2 Modules (ADMIN only) */}
+            <Route
+              path="/admin/staff"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <StaffManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/students"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <StudentsManagementPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin Portal — Phase 3 Modules (ADMIN only) */}
+            <Route
+              path="/admin/timetable"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <TimetableManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/attendance"
+              element={
+                <ProtectedRoute requiredRoles={["ADMIN"]}>
+                  <AttendanceManagementPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Student Portal Routes */}
             <Route path="/student/profile" element={<StudentProfilePage />} />

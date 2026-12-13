@@ -96,6 +96,14 @@ export const ROLE_DEFAULT_REDIRECTS: Record<Role, string> = {
 export const ROUTE_ROLE_ACCESS: Record<string, Role[]> = {
   // Admin Superuser Exclusive Modules
   "/dashboard": ["ADMIN"],
+  "/admin/sessions": ["ADMIN"],
+  "/admin/academics": ["ADMIN"],
+  "/admin/rooms": ["ADMIN"],
+  "/admin/announcements": ["ADMIN"],
+  "/admin/staff": ["ADMIN"],
+  "/admin/students": ["ADMIN"],
+  "/admin/timetable": ["ADMIN"],
+  "/admin/attendance": ["ADMIN"],
   "/attendance": ["ADMIN"],
   "/alerts": ["ADMIN"],
   "/avatars": ["ADMIN"],

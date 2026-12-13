@@ -4,12 +4,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import {
+  BellAltIcon,
+  BoxCubeIcon,
+  CalenderIcon,
   CheckLineIcon,
   ChevronDownIcon,
   DollarLineIcon,
+  FolderIcon,
   GridIcon,
+  GroupIcon,
   HorizontaLDots,
+  MultiUserIcon,
   TaskIcon,
+  TimeIcon,
   UserCircleIcon,
 } from "../icons";
 import { cn } from "../utils";
@@ -38,6 +45,54 @@ const navItems: NavItem[] = [
     key: "dashboard",
     path: "/dashboard",
   },
+  {
+    icon: <TimeIcon fontSize={24} />,
+    name: "Academic Sessions",
+    path: "/admin/sessions",
+  },
+  {
+    icon: <FolderIcon fontSize={24} />,
+    name: "Academics: Depts, Darjas & Subjects",
+    path: "/admin/academics",
+  },
+  {
+    icon: <GroupIcon fontSize={24} />,
+    name: "Staff & Teachers",
+    path: "/admin/staff",
+  },
+  {
+    icon: <MultiUserIcon fontSize={24} />,
+    name: "Students & Admissions",
+    path: "/admin/students",
+  },
+  {
+    icon: <BoxCubeIcon fontSize={24} />,
+    name: "Rooms",
+    path: "/admin/rooms",
+  },
+  {
+    icon: <TaskIcon fontSize={24} />,
+    name: "Timetable & Sessions",
+    path: "/admin/timetable",
+  },
+  {
+    icon: <CheckLineIcon fontSize={24} />,
+    name: "Attendance",
+    path: "/admin/attendance",
+  },
+  {
+    icon: <BellAltIcon fontSize={24} />,
+    name: "Announcements",
+    path: "/admin/announcements",
+  },
+  {
+    icon: <CalenderIcon fontSize={24} />,
+    name: "Academic Calendar",
+    path: "/calendar",
+  },
+];
+
+const adminOtherNavItems: NavItem[] = [
   {
     icon: <CheckLineIcon fontSize={24} />,
     name: "Student Attendance",
@@ -129,8 +184,9 @@ const AppSidebar: React.FC = () => {
   }, [currentRole]);
 
   const activeOthersItems = useMemo(() => {
+    if (currentRole === "ADMIN") return adminOtherNavItems;
     return [];
-  }, []);
+  }, [currentRole]);
 
   const [openSubmenu, setOpenSubmenu] = useState<{
     type: "main" | "others";
@@ -414,7 +470,7 @@ const AppSidebar: React.FC = () => {
                     ? "Student Portal"
                     : currentRole === "TEACHER"
                     ? "Faculty Portal"
-                    : "Admin Portal"
+                    : "Madrassa Administration"
                 ) : (
                   <HorizontaLDots className="size-6" />
                 )}
