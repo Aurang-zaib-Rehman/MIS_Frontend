@@ -15,7 +15,7 @@ import Contact from "./pages/Public/Contact";
 
 // Auth Pages
 import SignIn from "./pages/AuthPages/SignIn";
-import SignUp from "./pages/AuthPages/SignUp";
+import ChangePassword from "./pages/AuthPages/ChangePassword";
 import Unauthorized from "./pages/OtherPage/Unauthorized";
 
 // Dashboard & Internal Pages
@@ -117,7 +117,14 @@ export default function App() {
 
           {/* Auth Layout Pages */}
           <Route path="/signin" element={<SignIn />} />
-          <Route path="/signup" element={<SignUp />} />
+          <Route
+            path="/change-password"
+            element={
+              <ProtectedRoute>
+                <ChangePassword />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Access Control Forbidden Page */}
           <Route path="/unauthorized" element={<Unauthorized />} />

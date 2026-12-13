@@ -1,20 +1,31 @@
 /**
  * Authentication Context & Provider
- * Phase 4.1 — Madrassa Management Information System (MIS)
+ * Madrassa Management Information System (MIS)
  *
- * Provides real backend JWT authentication state, role-based capability checks,
- * session validation, and seamless route protection.
+ * Provides live backend JWT authentication state, mandatory password-change tracking,
+ * role-based capability checks, session validation, and route protection support.
  */
 
 import React, { createContext, useState, useCallback, useEffect } from "react";
-import type { AuthContextType, AuthSession, LoginCredentials, Permission, Role } from "@/types/auth";
+import type {
+  AuthContextType,
+  AuthSession,
+  LoginCredentials,
+  Permission,
+  Role,
+} from "@/types/auth";
 import { AuthService } from "@/services/authService";
-import { hasRolePermission, ROLE_DEFAULT_REDIRECTS } from "@/config/permissions";
+import {
+  hasRolePermission,
+  ROLE_DEFAULT_REDIRECTS,
+} from "@/config/permissions";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Restore initial authenticated session synchronously from local cache
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  // Restore initial authenticated session synchronously from cache
   const [currentUser, setCurrentUser] = useState<AuthSession | null>(() => {
     try {
       return AuthService.getCurrentSession();
@@ -24,7 +35,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
-  // Start in loading state if a token is present in storage awaiting backend verification
+  // Start in loading state if a token is present awaiting backend verification
   const [isLoading, setIsLoading] = useState<boolean>(() => {
     try {
       const stored = AuthService.getCurrentSession();
@@ -34,7 +45,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
-  // Asynchronously validate JWT token with real backend (/api/auth/me) on application mount
+  const refreshSession = useCallback(async (): Promise<AuthSession | null> => {
+    try {
+      const validated = await AuthService.validateSession();
+      setCurrentUser(validated);
+      return validated;
+    } catch (error) {
+      console.error("[AuthProvider] Failed to refresh session:", error);
+      setCurrentUser(null);
+      return null;
+    }
+  }, []);
+
+  // Validate JWT token with live backend (/api/auth/me) on application mount
   useEffect(() => {
     let isMounted = true;
 
@@ -51,7 +74,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setCurrentUser(validated);
         }
       } catch (error) {
-        console.error("[AuthProvider] Failed to validate token with backend:", error);
+        console.error(
+          "[AuthProvider] Failed to validate token with backend:",
+          error,
+        );
         if (isMounted) {
           setCurrentUser(null);
         }
@@ -69,14 +95,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  // Direct 1-Click Role Login Handler (Preserved for tests)
-  const loginAsRole = useCallback((role: Role): AuthSession => {
-    const session = AuthService.loginAsRole(role);
-    setCurrentUser(session);
-    return session;
-  }, []);
-
-  // Real backend login handler
+  // Live backend login handler (email + password + rememberMe)
   const login = useCallback(async (credentials: LoginCredentials) => {
     setIsLoading(true);
     try {
@@ -84,14 +103,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCurrentUser(session);
       return { success: true, session };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Authentication failed.";
+      const message =
+        error instanceof Error ? error.message : "Authentication failed.";
       return { success: false, error: message };
     } finally {
       setIsLoading(false);
     }
   }, []);
 
-  // Real logout handler
+  // Live backend password change handler (POST /api/auth/change-password)
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      try {
+        const { message, session } = await AuthService.changePassword(
+          currentPassword,
+          newPassword,
+        );
+        if (session) {
+          setCurrentUser(session);
+        } else {
+          setCurrentUser((prev) =>
+            prev ? { ...prev, mustChangePassword: false } : prev,
+          );
+        }
+        return { success: true, message };
+      } catch (error: unknown) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Failed to change password.";
+        return { success: false, error: message };
+      }
+    },
+    [],
+  );
+
+  // Logout handler
   const logout = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -130,7 +177,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (role?: Role): string => {
       const targetRole = role || currentUser?.role;
       if (!targetRole) return "/signin";
-      return ROLE_DEFAULT_REDIRECTS[targetRole] || "/dashboard";
+      return ROLE_DEFAULT_REDIRECTS[targetRole] || "/signin";
     },
     [currentUser],
   );
@@ -139,8 +186,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     currentUser,
     isAuthenticated: Boolean(currentUser),
     isLoading,
-    loginAsRole,
     login,
+    changePassword,
+    refreshSession,
     logout,
     hasRole,
     hasPermission,

@@ -14,7 +14,6 @@ const PUBLIC_PRELOAD_ASSETS = [
   "/images/contact_banner.jpeg",
   "/images/footer-mosque.jpg",
   "/images/login.jfif",
-  "/images/signup.jpeg",
   "/images/user/muhtamim.jpeg",
   "/images/user/staff.jpeg",
 ];

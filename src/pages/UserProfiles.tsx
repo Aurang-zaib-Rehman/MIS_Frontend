@@ -18,14 +18,14 @@ export default function UserProfiles() {
   const isStudent = currentUser?.role === "STUDENT";
   const isTeacher = currentUser?.role === "TEACHER";
 
+  const [teacherView, setTeacherView] = useState<
+    "profile" | "attendance" | "salary"
+  >("profile");
+
   // Dedicated Student Profile Experience
   if (isStudent) {
     return <StudentProfilePage />;
   }
-
-  const [teacherView, setTeacherView] = useState<
-    "profile" | "attendance" | "salary"
-  >("profile");
 
   return (
     <>

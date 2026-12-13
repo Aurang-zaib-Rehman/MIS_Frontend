@@ -123,6 +123,7 @@ export const ROUTE_ROLE_ACCESS: Record<string, Role[]> = {
   // Shared Academic & User Routes
   "/calendar": ["ADMIN", "TEACHER", "STUDENT"], // Academic calendar (Admin manages; Teacher/Student view-only)
   "/profile": ["ADMIN", "TEACHER", "STUDENT"], // Personal user profile & academic credentials
+  "/change-password": ["ADMIN", "TEACHER", "STUDENT"], // Mandatory or voluntary password change
 };
 
 /**

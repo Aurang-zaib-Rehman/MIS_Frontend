@@ -1,6 +1,6 @@
 /**
  * Authentication and RBAC Type Definitions
- * Phase 3 — Madrassa Management Information System (MIS)
+ * Madrassa Management Information System (MIS)
  */
 
 export type Role = "ADMIN" | "TEACHER" | "STUDENT";
@@ -49,7 +49,7 @@ export type Permission =
   | "access:dashboard";
 
 /**
- * Teacher-specific mock assignment profile
+ * Teacher-specific assignment profile
  */
 export interface TeacherProfileData {
   teacherId: string;
@@ -60,7 +60,7 @@ export interface TeacherProfileData {
 }
 
 /**
- * Student-specific mock enrollment profile
+ * Student-specific enrollment profile
  */
 export interface StudentProfileData {
   studentId: string;
@@ -72,15 +72,19 @@ export interface StudentProfileData {
 }
 
 /**
- * Session data stored in secure storage (NEVER includes passwords)
+ * Session data stored in client state (NEVER includes passwords)
  */
 export interface AuthSession {
   userId: string;
   name: string;
-  username?: string;
-  fullName?: string;
-  email: string;
+  username: string;
+  fullName?: string | null;
+  email?: string;
   role: Role;
+  staffId?: number | null;
+  studentId?: number | null;
+  mustChangePassword?: boolean;
+  lastLoginAt?: string | null;
   avatar: string;
   loginTimestamp: number;
   token?: string;
@@ -94,46 +98,50 @@ export interface AuthSession {
 }
 
 /**
- * Credentials passed during sign-in
+ * Credentials passed during sign-in (email + password)
  */
 export interface LoginCredentials {
-  username?: string;
-  email?: string;
+  email: string;
   password: string;
   rememberMe?: boolean;
 }
 
 /**
- * Backend API Response Contracts (Phase 4.1 Integration)
+ * Live 38-Table Backend API Response Contracts
+ * Matches Backend/src/controller/authcontroller.js:
+ * - POST /api/auth/login           -> { status, message, token, user }
+ * - GET  /api/auth/me              -> { status, user }
+ * - POST /api/auth/change-password -> { status, message }
  */
 export interface BackendUser {
-  userId: number;
+  id?: number;
+  userId?: number;
   username: string;
-  email?: string;
-  fullName?: string;
+  email: string;
   role: string;
-  phoneNumber?: string | null;
-  address?: string | null;
-  guardianName?: string | null;
-  dateOfBirth?: string | null;
+  fullName?: string | null;
+  staffId?: number | null;
+  studentId?: number | null;
+  mustChangePassword?: boolean;
+  lastLoginAt?: string | null;
 }
 
 export interface BackendLoginResponse {
+  status?: string;
   message: string;
   token: string;
   user: BackendUser;
 }
 
-export interface BackendMeUser {
-  userId: number;
-  role: string;
-  iat: number;
-  exp: number;
+export interface BackendMeResponse {
+  status?: string;
+  message?: string;
+  user: BackendUser;
 }
 
-export interface BackendMeResponse {
+export interface BackendChangePasswordResponse {
+  status: string;
   message: string;
-  user: BackendMeUser;
 }
 
 /**
@@ -143,8 +151,14 @@ export interface AuthContextType {
   currentUser: AuthSession | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  loginAsRole: (role: Role) => AuthSession;
-  login: (credentials: LoginCredentials) => Promise<{ success: boolean; error?: string; session?: AuthSession }>;
+  login: (
+    credentials: LoginCredentials,
+  ) => Promise<{ success: boolean; error?: string; session?: AuthSession }>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<{ success: boolean; message?: string; error?: string }>;
+  refreshSession: () => Promise<AuthSession | null>;
   logout: () => Promise<void>;
   hasRole: (roles: Role | Role[]) => boolean;
   hasPermission: (permission: Permission) => boolean;

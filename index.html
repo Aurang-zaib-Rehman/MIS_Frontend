@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: http://localhost:5000 https:; connect-src 'self' http://localhost:5000 ws://localhost:5173 ws://127.0.0.1:5173; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
     <!-- Preload critical hero and banner assets for instant rendering -->
     <link rel="preload" as="image" href="/images/hero-mosque.jpg" fetchpriority="high" />
     <link rel="prefetch" as="image" href="/images/courses-banner.jpg" />
@@ -13,7 +17,6 @@
     <link rel="prefetch" as="image" href="/images/donation_banner.jpeg" />
     <link rel="prefetch" as="image" href="/images/contact_banner.jpeg" />
     <link rel="prefetch" as="image" href="/images/login.jfif" />
-    <link rel="prefetch" as="image" href="/images/signup.jpeg" />
   </head>
   <body class="dark:bg-gray-900">
     <div id="root"></div>

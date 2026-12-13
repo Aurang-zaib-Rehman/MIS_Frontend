@@ -1,348 +1,312 @@
 /**
  * Authentication Service
- * Phase 4.1 — Madrassa Management Information System (MIS)
+ * Madrassa Management Information System (MIS)
  *
- * Integrated with real Node.js/Express backend authentication API:
- * - POST /api/auth/login (JWT credential authentication)
- * - GET  /api/auth/me    (JWT session validation)
+ * Production authentication service wired directly to the 38-table Express backend:
+ * - POST /api/auth/login           (email + password -> JWT & user profile)
+ * - GET  /api/auth/me              (JWT session validation & fresh profile)
+ * - POST /api/auth/change-password (mandatory & voluntary password updates)
  *
- * Replaces mock credential simulation with real cryptographic tokens,
- * while maintaining compatibility with RBAC guards and test suites.
+ * Security & architecture guarantees:
+ * - Strict fail-closed role parsing (unrecognized roles clear auth storage)
+ * - Zero dev/mock session fallbacks (no sessionStorage role spoofing or resurrection)
+ * - Zero hardcoded mock profile injection into live user sessions
+ * - Validates cached storage defensively against corruption
+ * - Honors "Keep me logged in" (localStorage vs. sessionStorage)
  */
 
 import type {
   AuthSession,
+  BackendChangePasswordResponse,
   BackendLoginResponse,
   BackendMeResponse,
+  BackendUser,
   LoginCredentials,
   Role,
 } from "@/types/auth";
 import {
   ApiError,
   apiClient,
+  clearAuthStorage,
   getStoredToken,
   getStoredUser,
-  removeStoredToken,
-  removeStoredUser,
+  isPersistentSession,
   setStoredToken,
   setStoredUser,
+  type CachedAuthUser,
 } from "./apiClient";
-import {
-  getRoleSession,
-  MOCK_CLASS_ATTENDANCE,
-  MOCK_STUDENT_RECORDS,
-  ROLE_PROFILES,
-  type MockClassAttendanceRecord,
-  type MockStudentRecord,
-} from "./mockAuthData";
 
-// Session storage keys for dev/mock test harness compatibility
-export const DEV_ROLE_SESSION_KEY = "madrassa_dev_role";
-export const LEGACY_STORAGE_KEY = "madrassa_auth_session_v1";
+const VALID_ROLES: readonly Role[] = ["ADMIN", "TEACHER", "STUDENT"];
 
-const VALID_ROLES: Role[] = ["ADMIN", "TEACHER", "STUDENT"];
+/**
+ * Strictly parses a role value into a valid frontend Role.
+ * Fails closed (returns null) if missing or unrecognized.
+ */
+function parseStrictRole(rawRole: unknown): Role | null {
+  if (typeof rawRole !== "string") return null;
+  const normalized = rawRole.trim().toUpperCase() as Role;
+  return VALID_ROLES.includes(normalized) ? normalized : null;
+}
+
+interface RawSessionUserInput {
+  id?: number | string | null;
+  userId?: number | string | null;
+  username?: unknown;
+  fullName?: unknown;
+  email?: unknown;
+  role?: unknown;
+  staffId?: unknown;
+  studentId?: unknown;
+  mustChangePassword?: unknown;
+  lastLoginAt?: unknown;
+}
+
+/**
+ * Single canonical session builder used across login, validation, password change,
+ * and startup cache hydration. Returns null if required fields are missing or invalid.
+ */
+function buildAuthSession(
+  rawUser: RawSessionUserInput | null | undefined,
+  token: string,
+): AuthSession | null {
+  if (!rawUser || typeof rawUser !== "object") return null;
+
+  const role = parseStrictRole(rawUser.role);
+  if (!role) return null;
+
+  const rawId = rawUser.id ?? rawUser.userId;
+  const userId =
+    typeof rawId === "number" && Number.isFinite(rawId)
+      ? String(rawId)
+      : typeof rawId === "string"
+        ? rawId.trim()
+        : "";
+
+  const username =
+    typeof rawUser.username === "string" ? rawUser.username.trim() : "";
+
+  if (!userId || !username) return null;
+
+  const fullName =
+    typeof rawUser.fullName === "string" && rawUser.fullName.trim().length > 0
+      ? rawUser.fullName.trim()
+      : null;
+
+  const email =
+    typeof rawUser.email === "string" && rawUser.email.trim().length > 0
+      ? rawUser.email.trim().toLowerCase()
+      : undefined;
+
+  const staffId =
+    typeof rawUser.staffId === "number" && Number.isFinite(rawUser.staffId)
+      ? rawUser.staffId
+      : null;
+
+  const studentId =
+    typeof rawUser.studentId === "number" && Number.isFinite(rawUser.studentId)
+      ? rawUser.studentId
+      : null;
+
+  const lastLoginAt =
+    typeof rawUser.lastLoginAt === "string" &&
+    rawUser.lastLoginAt.trim().length > 0
+      ? rawUser.lastLoginAt
+      : null;
+
+  return {
+    userId,
+    username,
+    name: fullName ?? username,
+    fullName,
+    email,
+    role,
+    staffId,
+    studentId,
+    mustChangePassword: Boolean(rawUser.mustChangePassword),
+    lastLoginAt,
+    avatar:
+      role === "ADMIN"
+        ? "/images/user/muhtamim.jpeg"
+        : "/images/user/user-01.jpg",
+    loginTimestamp: Date.now(),
+    token,
+  };
+}
+
+/**
+ * Single canonical storage persistence helper for both JWT token and cached user identity.
+ */
+function persistAuthSession(session: AuthSession, rememberMe: boolean): void {
+  if (session.token) {
+    setStoredToken(session.token, rememberMe);
+  }
+
+  const cached: CachedAuthUser = {
+    userId: session.userId,
+    username: session.username,
+    fullName: session.fullName ?? null,
+    email: session.email ?? null,
+    role: session.role,
+    staffId: session.staffId ?? null,
+    studentId: session.studentId ?? null,
+    mustChangePassword: Boolean(session.mustChangePassword),
+    lastLoginAt: session.lastLoginAt ?? null,
+  };
+
+  setStoredUser(cached, rememberMe);
+}
 
 export class AuthService {
   /**
-   * Permanently purge any legacy mock auth data from localStorage
-   */
-  public static purgeLegacyStorage(): void {
-    if (typeof localStorage !== "undefined") {
-      try {
-        localStorage.removeItem(LEGACY_STORAGE_KEY);
-      } catch (e) {
-        console.warn("[AuthService] Could not clear legacy localStorage key:", e);
-      }
-    }
-  }
-
-  /**
-   * Registers a new student account via POST /api/auth/register
-   * Does NOT return a JWT token or create an authenticated session (no auto-login).
-   */
-  public static async register(data: {
-    fullName: string;
-    email: string;
-    password: string;
-    guardianName?: string;
-    phoneNumber?: string;
-    dateOfBirth?: string;
-    address?: string;
-  }): Promise<{ message: string; user?: unknown }> {
-    return apiClient.post<{ message: string; user?: unknown }>(
-      "/api/auth/register",
-      data,
-      { skipAuth: true }
-    );
-  }
-
-  /**
-   * Authenticates against the real backend via POST /api/auth/login
+   * Authenticates against the live backend via POST /api/auth/login.
+   * Sends { email, password } and honors rememberMe storage preference.
    */
   public static async login(credentials: LoginCredentials): Promise<AuthSession> {
-    this.purgeLegacyStorage();
+    clearAuthStorage();
 
-    const email = (credentials.email || credentials.username || "").trim();
+    const email = (credentials.email || "").trim().toLowerCase();
     const password = credentials.password;
+    const rememberMe = credentials.rememberMe ?? true;
 
     if (!email || !password) {
-      throw new Error("Email and password are required.");
+      throw new Error("Email address and password are required.");
     }
 
-    // Call real backend authentication API (sending email primary, username for fallback)
     const response = await apiClient.post<BackendLoginResponse>(
       "/api/auth/login",
-      { email, username: email, password },
+      { email, password },
       { skipAuth: true },
     );
 
     if (!response || !response.token || !response.user) {
+      this.clearSession();
       throw new Error("Invalid response received from authentication server.");
     }
 
-    const { token, user } = response;
-
-    // Normalize backend lowercase role (e.g. "admin") to frontend uppercase Role ("ADMIN")
-    const normalizedRole = user.role.toUpperCase() as Role;
-    const finalRole: Role = VALID_ROLES.includes(normalizedRole) ? normalizedRole : "ADMIN";
-
-    const userEmail = user.email || (email.includes("@") ? email : `${user.username}@madrassa.edu.pk`);
-
-    // Persist JWT token and identity cache
-    setStoredToken(token);
-    setStoredUser({
-      userId: String(user.userId),
-      username: user.username,
-      role: finalRole,
-    });
-
-    // Also mirror to sessionStorage for role-based tab retention
-    if (typeof sessionStorage !== "undefined") {
-      try {
-        sessionStorage.setItem(DEV_ROLE_SESSION_KEY, finalRole);
-      } catch {
-        // Ignored
-      }
+    const session = buildAuthSession(response.user, response.token);
+    if (!session) {
+      this.clearSession();
+      throw new Error(
+        "Unrecognized user role or invalid identity returned by the server. Please contact the administrator.",
+      );
     }
 
-    const session: AuthSession = {
-      userId: String(user.userId),
-      name: user.fullName || user.username,
-      username: user.username,
-      fullName: user.fullName || user.username,
-      email: userEmail,
-      role: finalRole,
-      avatar: finalRole === "ADMIN" ? "/images/user/muhtamim.jpeg" : "/images/user/user-01.jpg",
-      loginTimestamp: Date.now(),
-      token,
-      phoneNumber: user.phoneNumber || undefined,
-      address: user.address || undefined,
-      guardianName: user.guardianName || undefined,
-      dateOfBirth: user.dateOfBirth || undefined,
-      ...(finalRole === "TEACHER" ? { teacherProfile: ROLE_PROFILES.TEACHER.teacherProfile } : {}),
-      ...(finalRole === "STUDENT" ? { studentProfile: ROLE_PROFILES.STUDENT.studentProfile } : {}),
-    };
-
+    persistAuthSession(session, rememberMe);
     return session;
   }
 
   /**
-   * Asynchronously validates current JWT token with real backend via GET /api/auth/me
-   * Called during application bootstrap and page refreshes.
+   * Changes the authenticated user's password via POST /api/auth/change-password.
+   * Immediately updates cached mustChangePassword=false before refreshing from /api/auth/me
+   * so transient network errors can never trap the user on /change-password.
+   */
+  public static async changePassword(
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<{ message: string; session: AuthSession | null }> {
+    const response = await apiClient.post<BackendChangePasswordResponse>(
+      "/api/auth/change-password",
+      { currentPassword, newPassword },
+    );
+
+    const existing = this.getCurrentSession();
+    const optimisticSession: AuthSession | null = existing
+      ? { ...existing, mustChangePassword: false }
+      : null;
+
+    if (optimisticSession) {
+      persistAuthSession(optimisticSession, isPersistentSession());
+    }
+
+    const refreshed = await this.validateSession();
+    return {
+      message: response?.message || "Password changed successfully.",
+      session: refreshed ?? optimisticSession,
+    };
+  }
+
+  /**
+   * Validates the active JWT token against GET /api/auth/me and refreshes user identity.
+   * Returns null immediately if no JWT token is present (never falls back to mock sessions).
    */
   public static async validateSession(): Promise<AuthSession | null> {
-    this.purgeLegacyStorage();
-
     const token = getStoredToken();
     if (!token) {
-      // Check if fallback dev session is active in sessionStorage (e.g. during test suites)
-      return this.getCurrentSession();
+      this.clearSession();
+      return null;
     }
 
     try {
       const response = await apiClient.get<BackendMeResponse>("/api/auth/me");
+      const user: BackendUser | undefined = response?.user;
+      const session = buildAuthSession(user, token);
 
-      if (!response || !response.user) {
+      if (!session) {
         this.clearSession();
         return null;
       }
 
-      const { user } = response;
-      const normalizedRole = user.role.toUpperCase() as Role;
-      const finalRole: Role = VALID_ROLES.includes(normalizedRole) ? normalizedRole : "ADMIN";
-
-      // Restore username from cached user storage
-      const cachedUser = getStoredUser();
-      const username = cachedUser?.username || "admin";
-
-      const session: AuthSession = {
-        userId: String(user.userId),
-        name: username,
-        username,
-        email: `${username}@madrassa.edu.pk`,
-        role: finalRole,
-        avatar: finalRole === "ADMIN" ? "/images/user/muhtamim.jpeg" : "/images/user/user-01.jpg",
-        loginTimestamp: Date.now(),
-        token,
-        ...(finalRole === "TEACHER" ? { teacherProfile: ROLE_PROFILES.TEACHER.teacherProfile } : {}),
-        ...(finalRole === "STUDENT" ? { studentProfile: ROLE_PROFILES.STUDENT.studentProfile } : {}),
-      };
-
-      // Keep cached identity refreshed
-      setStoredUser({
-        userId: String(user.userId),
-        username,
-        role: finalRole,
-      });
-
+      persistAuthSession(session, isPersistentSession());
       return session;
     } catch (error: unknown) {
       const errStatus = error instanceof ApiError ? error.status : null;
       const errMsg = error instanceof Error ? error.message : String(error);
-      console.warn("[AuthService] Token validation failed against backend:", errMsg);
+      console.warn(
+        "[AuthService] Token validation failed against backend:",
+        errMsg,
+      );
 
-      // If server returned 401 (Invalid/expired token), session is terminated
+      // Terminate session immediately on 401 (invalid, expired, or deactivated account)
       if (errStatus === 401) {
         this.clearSession();
         return null;
       }
-      // On temporary network disconnection, allow cached session if valid token was present
-      const cachedUser = getStoredUser();
-      if (cachedUser && token) {
-        return {
-          userId: cachedUser.userId,
-          name: cachedUser.username,
-          username: cachedUser.username,
-          email: `${cachedUser.username}@madrassa.edu.pk`,
-          role: cachedUser.role,
-          avatar: "/images/user/user-01.jpg",
-          loginTimestamp: Date.now(),
-          token,
-        };
+
+      // On temporary network outage, hydrate from validated cached storage (fail closed if corrupted)
+      const cachedSession = this.getCurrentSession();
+      if (!cachedSession) {
+        this.clearSession();
+        return null;
       }
-      return null;
+
+      return cachedSession;
     }
   }
 
   /**
-   * Synchronously retrieves the current session from local cache.
-   * Enables immediate UI hydration prior to async /api/auth/me verification,
-   * and preserves synchronous behavior for existing unit tests.
+   * Synchronously hydrates the current session from validated local/session storage.
+   * Requires BOTH a stored JWT token and a structurally valid cached user object.
+   * Clears storage and returns null if missing or corrupted.
    */
   public static getCurrentSession(): AuthSession | null {
-    this.purgeLegacyStorage();
-
-    // 1. Check real stored token & user
     const token = getStoredToken();
     const cachedUser = getStoredUser();
 
-    if (token && cachedUser) {
-      return {
-        userId: cachedUser.userId,
-        name: cachedUser.username,
-        username: cachedUser.username,
-        email: `${cachedUser.username}@madrassa.edu.pk`,
-        role: cachedUser.role,
-        avatar: cachedUser.role === "ADMIN" ? "/images/user/muhtamim.jpeg" : "/images/user/user-01.jpg",
-        loginTimestamp: Date.now(),
-        token,
-        ...(cachedUser.role === "TEACHER" ? { teacherProfile: ROLE_PROFILES.TEACHER.teacherProfile } : {}),
-        ...(cachedUser.role === "STUDENT" ? { studentProfile: ROLE_PROFILES.STUDENT.studentProfile } : {}),
-      };
+    if (!token || !cachedUser) {
+      return null;
     }
 
-    // 2. Check dev role in sessionStorage (for mock/test suite compatibility)
-    if (typeof sessionStorage !== "undefined") {
-      try {
-        const storedRole = sessionStorage.getItem(DEV_ROLE_SESSION_KEY) as Role | null;
-        if (storedRole && VALID_ROLES.includes(storedRole)) {
-          return getRoleSession(storedRole);
-        }
-      } catch (error) {
-        console.error("[AuthService] Failed to read active role from sessionStorage:", error);
-      }
-    }
-
-    return null;
-  }
-
-  /**
-   * 1-Click Role Login: Used by test runner (test-phase3.mjs) and dev simulation
-   */
-  public static loginAsRole(role: Role): AuthSession {
-    this.purgeLegacyStorage();
-
-    const targetRole: Role = VALID_ROLES.includes(role) ? role : "ADMIN";
-    const session = getRoleSession(targetRole);
-
-    if (typeof sessionStorage !== "undefined") {
-      try {
-        sessionStorage.setItem(DEV_ROLE_SESSION_KEY, targetRole);
-      } catch (e) {
-        console.error("[AuthService] Failed to persist role to sessionStorage:", e);
-      }
+    const session = buildAuthSession(cachedUser, token);
+    if (!session) {
+      this.clearSession();
+      return null;
     }
 
     return session;
   }
 
   /**
-   * Terminates active session and clears all tokens and cached state
+   * Terminates active session and clears all tokens, cached user info, and legacy keys.
    */
   public static async logout(): Promise<void> {
     this.clearSession();
   }
 
   /**
-   * Clears all session tokens, cached user info, and dev storage
+   * Clears all authentication tokens, cached user data, and legacy dev/session keys.
    */
   public static clearSession(): void {
-    this.purgeLegacyStorage();
-    removeStoredToken();
-    removeStoredUser();
-
-    if (typeof sessionStorage !== "undefined") {
-      try {
-        sessionStorage.removeItem(DEV_ROLE_SESSION_KEY);
-      } catch (e) {
-        console.error("[AuthService] Failed to clear sessionStorage role:", e);
-      }
-    }
-  }
-
-  /**
-   * Direct role profile getter (retained for backward compatibility)
-   */
-  public static getRoleProfile(role: Role): AuthSession {
-    return ROLE_PROFILES[role] || ROLE_PROFILES.ADMIN;
-  }
-
-  // =========================================================================
-  // Role & Data Isolation Demonstration Methods (Preserved for tests)
-  // =========================================================================
-
-  public static getStudentRecords(session: AuthSession): MockStudentRecord[] {
-    if (session.role === "ADMIN") {
-      return MOCK_STUDENT_RECORDS;
-    }
-    if (session.role === "STUDENT" && session.studentProfile) {
-      return MOCK_STUDENT_RECORDS.filter(
-        (rec) => rec.studentId === session.studentProfile?.studentId,
-      );
-    }
-    return [];
-  }
-
-  public static getClassAttendanceRecords(session: AuthSession): MockClassAttendanceRecord[] {
-    if (session.role === "ADMIN") {
-      return MOCK_CLASS_ATTENDANCE;
-    }
-    if (session.role === "TEACHER" && session.teacherProfile) {
-      return MOCK_CLASS_ATTENDANCE.filter(
-        (rec) => rec.teacherId === session.teacherProfile?.teacherId,
-      );
-    }
-    return [];
+    clearAuthStorage();
   }
 }
 

@@ -1,6 +1,11 @@
 /**
  * Protected Route & Role-Based Route Guard
- * Phase 3 — Madrassa Management Information System (MIS)
+ * Madrassa Management Information System (MIS)
+ *
+ * Enforces:
+ * 1. Valid authenticated session (redirects to /signin otherwise)
+ * 2. Mandatory password change enforcement (redirects to /change-password if mustChangePassword === true)
+ * 3. Explicit role / permission guards and centralized ROUTE_ROLE_ACCESS matrix
  */
 
 import React from "react";
@@ -20,10 +25,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requiredRoles,
   requiredPermission,
 }) => {
-  const { currentUser, isAuthenticated, isLoading, hasRole, hasPermission } = useAuth();
+  const { currentUser, isAuthenticated, isLoading, hasRole, hasPermission } =
+    useAuth();
   const location = useLocation();
 
-  // 1. Render smooth loader while restoring authentication session from storage
+  // 1. Render loader while restoring/verifying session
   if (isLoading) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-gray-50 dark:bg-gray-950">
@@ -37,34 +43,65 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     );
   }
 
-  // 2. Unauthenticated: Redirect to /signin preserving the requested URL in state
+  // 2. Unauthenticated: Redirect to /signin preserving requested URL
   if (!isAuthenticated || !currentUser) {
     return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 
-  // 3. Explicit Required Roles Guard
+  const normalizedPath = location.pathname.replace(/\/$/, "") || "/";
+
+  // 3. Enforce mandatory first-login / post-reset password change
+  if (
+    currentUser.mustChangePassword &&
+    normalizedPath !== "/change-password"
+  ) {
+    return <Navigate to="/change-password" replace />;
+  }
+
+  // 4. Explicit Required Roles Guard
   if (requiredRoles) {
     const hasAuthorizedRole = hasRole(requiredRoles);
     if (!hasAuthorizedRole) {
-      return <Navigate to="/unauthorized" state={{ attemptedPath: location.pathname }} replace />;
+      return (
+        <Navigate
+          to="/unauthorized"
+          state={{ attemptedPath: location.pathname }}
+          replace
+        />
+      );
     }
   }
 
-  // 4. Explicit Required Permission Guard
+  // 5. Explicit Required Permission Guard
   if (requiredPermission) {
     const hasAuthorizedPermission = hasPermission(requiredPermission);
     if (!hasAuthorizedPermission) {
-      return <Navigate to="/unauthorized" state={{ attemptedPath: location.pathname }} replace />;
+      return (
+        <Navigate
+          to="/unauthorized"
+          state={{ attemptedPath: location.pathname }}
+          replace
+        />
+      );
     }
   }
 
-  // 5. Automatic Route Matrix Authorization Check for current URL
-  const isAuthorized = isRouteAuthorizedForRole(currentUser.role, location.pathname);
+  // 6. Automatic Route Matrix Authorization Check
+  const isAuthorized = isRouteAuthorizedForRole(
+    currentUser.role,
+    location.pathname,
+  );
   if (!isAuthorized) {
-    return <Navigate to="/unauthorized" state={{ attemptedPath: location.pathname }} replace />;
+    return (
+      <Navigate
+        to="/unauthorized"
+        state={{ attemptedPath: location.pathname }}
+        replace
+      />
+    );
   }
 
-  // 6. Authorized: Render matched child routes or outlet
+  // 7. Authorized: Render child routes or outlet
   return children ? <>{children}</> : <Outlet />;
 };
 

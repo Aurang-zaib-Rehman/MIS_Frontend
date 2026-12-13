@@ -37,6 +37,7 @@ export const ROLE_PROFILES: Record<Role, AuthSession> = {
   // 1. ADMIN SUPERUSER
   ADMIN: {
     userId: "usr_admin_001",
+    username: "admin",
     name: "Hazrat Maulana Mufti Mian Saeed Akbar",
     email: "admin@madrassa.com",
     role: "ADMIN",
@@ -47,6 +48,7 @@ export const ROLE_PROFILES: Record<Role, AuthSession> = {
   // 2. TEACHER / FACULTY
   TEACHER: {
     userId: "usr_teacher_001",
+    username: "teacher",
     name: "Maulana Aurang Zaib Rehman",
     email: "teacher@madrassa.com",
     role: "TEACHER",
@@ -64,6 +66,7 @@ export const ROLE_PROFILES: Record<Role, AuthSession> = {
   // 3. STUDENT
   STUDENT: {
     userId: "usr_student_001",
+    username: "student",
     name: "Muhammad Abdullah Khan",
     email: "student@madrassa.com",
     role: "STUDENT",
