@@ -1,23 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { DocsIcon, DollarLineIcon, PlusIcon } from "@/icons";
+import React, { useEffect, useMemo, useState } from "react";
+import { DollarLineIcon, PlusIcon } from "@/icons";
 import ComponentCard from "@/components/common/ComponentCard";
 import Alert from "@/components/ui/alert/Alert";
-import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import Label from "@/components/form/Label";
 import { SecureInput } from "@/components/security";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { AdminDataTable, ApiErrorAlert, FormSelect } from "@/components/admin/common";
 import {
-  AdminDataTable,
-  FormSelect,
-  VOUCHER_STATUS_BADGE,
-  type AdminTableColumn,
-} from "@/components/admin/common";
-import {
-  formatCurrency,
-  formatDisplayDate,
-  formatMonthLabel,
-  getApiErrorMessage,
   listFeeVouchers,
   VOUCHER_STATUSES,
   type Darja,
@@ -25,6 +15,7 @@ import {
   type PaginationMeta,
   type VoucherStatus,
 } from "@/services/admin";
+import { buildFeeVoucherColumns } from "./feeVoucherColumns";
 import GenerateVouchersModal from "./GenerateVouchersModal";
 import TakePaymentModal from "./TakePaymentModal";
 import VoucherDiscountCancelModal from "./VoucherDiscountCancelModal";
@@ -53,7 +44,7 @@ const FeeVouchersTab: React.FC<FeeVouchersTabProps> = ({ darjas }) => {
   });
   const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [isGenOpen, setIsGenOpen] = useState(false);
@@ -70,7 +61,7 @@ const FeeVouchersTab: React.FC<FeeVouchersTabProps> = ({ darjas }) => {
       await Promise.resolve();
       if (!active) return;
       setIsLoading(true);
-      setErrorMsg(null);
+      setError(null);
       try {
         const res = await listFeeVouchers({
           month: month || undefined,
@@ -85,7 +76,7 @@ const FeeVouchersTab: React.FC<FeeVouchersTabProps> = ({ darjas }) => {
         setRows(res.data);
         setPagination(res.pagination);
       } catch (err: unknown) {
-        if (active) setErrorMsg(getApiErrorMessage(err, "Failed to load fee vouchers."));
+        if (active) setError(err);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -96,124 +87,21 @@ const FeeVouchersTab: React.FC<FeeVouchersTabProps> = ({ darjas }) => {
     };
   }, [month, status, darjaId, overdueOnly, debouncedSearch, page, reloadKey]);
 
-  const columns: AdminTableColumn<FeeVoucherRecord>[] = [
-    {
-      key: "voucher",
-      header: "Voucher",
-      render: (row) => (
-        <div>
-          <p className="text-sm font-medium text-gray-800 dark:text-white/90">{row.voucherNo}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {formatMonthLabel(row.month)} | Due {formatDisplayDate(row.dueDate)}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "student",
-      header: "Student",
-      render: (row) => (
-        <div>
-          <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-            {row.student.fullName}
-          </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{row.student.admissionNo}</p>
-        </div>
-      ),
-    },
-    {
-      key: "payable",
-      header: "Net / Paid",
-      render: (row) => (
-        <div className="text-sm">
-          <p className="font-medium text-gray-800 dark:text-white/90">
-            {formatCurrency(row.netPayable)}
-          </p>
-          <p className="text-xs text-success-600 dark:text-success-400">
-            Paid: {formatCurrency(row.paid)}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "balance",
-      header: "Balance",
-      render: (row) => (
-        <span className="text-sm font-semibold text-gray-800 dark:text-white/90">
-          {formatCurrency(row.outstanding)}
-        </span>
-      ),
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (row) => (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge color={VOUCHER_STATUS_BADGE[row.status]} size="sm">
-            {row.status}
-          </Badge>
-          {row.overdue && (
-            <Badge color="error" size="sm">
-              Overdue
-            </Badge>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      align: "end",
-      render: (row) => (
-        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-          {(row.status === "Pending" || row.status === "Partial") && (
-            <Button
-              type="button"
-              size="sm"
-              startIcon={<DollarLineIcon className="h-3.5 w-3.5" />}
-              onClick={() => setPayingVoucher(row)}
-            >
-              Pay
-            </Button>
-          )}
-          {row.status !== "Cancelled" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setActionModal({ mode: "discount", voucher: row })}
-            >
-              Discount
-            </Button>
-          )}
-          {row.status === "Pending" && row.paid === 0 && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setActionModal({ mode: "cancel", voucher: row })}
-            >
-              Cancel
-            </Button>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            startIcon={<DocsIcon className="h-3.5 w-3.5" />}
-            onClick={() => setReceiptVoucherId(row.id)}
-          >
-            Print
-          </Button>
-        </div>
-      ),
-    },
-  ];
+  const columns = useMemo(
+    () =>
+      buildFeeVoucherColumns({
+        onPay: setPayingVoucher,
+        onDiscount: (v) => setActionModal({ mode: "discount", voucher: v }),
+        onCancel: (v) => setActionModal({ mode: "cancel", voucher: v }),
+        onPrint: setReceiptVoucherId,
+      }),
+    [],
+  );
 
   return (
     <>
       <ComponentCard title="Monthly Fee Vouchers">
-        {errorMsg && <Alert variant="error" title="Error" message={errorMsg} />}
+        <ApiErrorAlert error={error} onRetry={() => setReloadKey((k) => k + 1)} />
         {successMsg && <Alert variant="success" title="Success" message={successMsg} />}
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">

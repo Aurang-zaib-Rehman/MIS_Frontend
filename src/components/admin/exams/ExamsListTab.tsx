@@ -1,27 +1,17 @@
-import React, { useEffect, useState } from "react";
-import {
-  ArrowRightIcon,
-  DocsIcon,
-  PencilIcon,
-  PlusIcon,
-  TaskIcon,
-} from "@/icons";
+import React, { useEffect, useMemo, useState } from "react";
+import { PlusIcon, TaskIcon } from "@/icons";
 import ComponentCard from "@/components/common/ComponentCard";
 import Alert from "@/components/ui/alert/Alert";
-import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import {
   AdminDataTable,
+  ApiErrorAlert,
   ConfirmDialog,
-  EXAM_STATUS_BADGE,
   FormSelect,
-  type AdminTableColumn,
 } from "@/components/admin/common";
 import {
   advanceExamStatus,
   EXAM_STATUSES,
-  formatDisplayDate,
-  getApiErrorMessage,
   listExams,
   type AcademicSession,
   type Darja,
@@ -30,6 +20,7 @@ import {
   type PaginationMeta,
   type StaffMember,
 } from "@/services/admin";
+import { buildExamListColumns } from "./examListColumns";
 import ExamFormModal from "./ExamFormModal";
 import ExamSubjectsModal from "./ExamSubjectsModal";
 
@@ -62,7 +53,7 @@ const ExamsListTab: React.FC<ExamsListTabProps> = ({
   const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isAdvancing, setIsAdvancing] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -79,7 +70,7 @@ const ExamsListTab: React.FC<ExamsListTabProps> = ({
       await Promise.resolve();
       if (!active) return;
       setIsLoading(true);
-      setErrorMsg(null);
+      setError(null);
       try {
         const res = await listExams({
           sessionId: sessionId ? Number(sessionId) : undefined,
@@ -92,7 +83,7 @@ const ExamsListTab: React.FC<ExamsListTabProps> = ({
         setRows(res.data);
         setPagination(res.pagination);
       } catch (err: unknown) {
-        if (active) setErrorMsg(getApiErrorMessage(err, "Failed to load exams."));
+        if (active) setError(err);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -111,7 +102,7 @@ const ExamsListTab: React.FC<ExamsListTabProps> = ({
   const handleAdvanceStatus = async () => {
     if (!advanceTarget) return;
     setIsAdvancing(true);
-    setErrorMsg(null);
+    setError(null);
     setSuccessMsg(null);
     try {
       const res = await advanceExamStatus(advanceTarget.exam.id, advanceTarget.nextStatus);
@@ -119,117 +110,29 @@ const ExamsListTab: React.FC<ExamsListTabProps> = ({
       setAdvanceTarget(null);
       refresh();
     } catch (err: unknown) {
-      setErrorMsg(getApiErrorMessage(err, "Failed to update exam status."));
+      setError(err);
     } finally {
       setIsAdvancing(false);
     }
   };
 
-  const columns: AdminTableColumn<ExamRecord>[] = [
-    {
-      key: "title",
-      header: "Exam",
-      render: (row) => (
-        <div>
-          <p className="text-sm font-medium text-gray-800 dark:text-white/90">{row.title}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {row.darja.name} | {row.session.name}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "type",
-      header: "Type",
-      render: (row) => (
-        <Badge color={row.type === "Annual" ? "primary" : "light"} size="sm">
-          {row.type}
-        </Badge>
-      ),
-    },
-    {
-      key: "dates",
-      header: "Dates",
-      render: (row) => (
-        <span className="text-sm text-gray-700 dark:text-gray-300">
-          {formatDisplayDate(row.startDate)} to {formatDisplayDate(row.endDate)}
-        </span>
-      ),
-    },
-    {
-      key: "subjects",
-      header: "Papers",
-      render: (row) => (
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-          {row.subjectCount ?? 0}
-        </span>
-      ),
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (row) => (
-        <Badge color={EXAM_STATUS_BADGE[row.status]} size="sm">
-          {row.status}
-        </Badge>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      align: "end",
-      render: (row) => {
-        const nextStatus =
-          row.status === "Scheduled"
-            ? "Ongoing"
-            : row.status === "Ongoing"
-              ? "Completed"
-              : null;
-        return (
-          <div className="inline-flex flex-wrap items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              startIcon={<DocsIcon className="h-3.5 w-3.5" />}
-              onClick={() => setSubjectsExamId(row.id)}
-            >
-              Papers
-            </Button>
-            {row.status === "Scheduled" && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                startIcon={<PencilIcon className="h-3.5 w-3.5" />}
-                onClick={() => {
-                  setEditingExam(row);
-                  setIsFormOpen(true);
-                }}
-              >
-                Edit
-              </Button>
-            )}
-            {nextStatus && (
-              <Button
-                type="button"
-                size="sm"
-                endIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
-                onClick={() => setAdvanceTarget({ exam: row, nextStatus })}
-              >
-                {nextStatus === "Ongoing" ? "Start" : "Complete"}
-              </Button>
-            )}
-          </div>
-        );
-      },
-    },
-  ];
+  const columns = useMemo(
+    () =>
+      buildExamListColumns({
+        onManagePapers: setSubjectsExamId,
+        onEdit: (exam) => {
+          setEditingExam(exam);
+          setIsFormOpen(true);
+        },
+        onAdvance: (exam, nextStatus) => setAdvanceTarget({ exam, nextStatus }),
+      }),
+    [],
+  );
 
   return (
     <>
       <ComponentCard title="Exams & Subject Papers">
-        {errorMsg && <Alert variant="error" title="Error" message={errorMsg} />}
+        <ApiErrorAlert error={error} onRetry={refresh} />
         {successMsg && <Alert variant="success" title="Saved" message={successMsg} />}
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -241,10 +144,7 @@ const ExamsListTab: React.FC<ExamsListTabProps> = ({
                 setSessionId(v);
                 setPage(1);
               }}
-              options={sessions.map((s) => ({
-                value: String(s.id),
-                label: s.name,
-              }))}
+              options={sessions.map((s) => ({ value: String(s.id), label: s.name }))}
               emptyOptionLabel="All sessions"
             />
             <FormSelect
@@ -321,9 +221,7 @@ const ExamsListTab: React.FC<ExamsListTabProps> = ({
         isOpen={Boolean(advanceTarget)}
         onClose={() => setAdvanceTarget(null)}
         onConfirm={handleAdvanceStatus}
-        title={
-          advanceTarget?.nextStatus === "Ongoing" ? "Start Examination" : "Complete Examination"
-        }
+        title={advanceTarget?.nextStatus === "Ongoing" ? "Start Examination" : "Complete Examination"}
         message={
           advanceTarget
             ? `Move "${advanceTarget.exam.title}" to ${advanceTarget.nextStatus}?`

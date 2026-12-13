@@ -1,5 +1,7 @@
+import { Suspense, lazy } from "react";
 import { Route, BrowserRouter as Router, Routes } from "react-router";
 import { ScrollToTop } from "./components/common/ScrollToTop";
+import PageLoader from "./components/common/PageLoader";
 import AppLayout from "./layout/AppLayout";
 import PublicLayout from "./layout/public/PublicLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -17,60 +19,60 @@ import Contact from "./pages/Public/Contact";
 import SignIn from "./pages/AuthPages/SignIn";
 import ChangePassword from "./pages/AuthPages/ChangePassword";
 import Unauthorized from "./pages/OtherPage/Unauthorized";
-
-// Dashboard & Internal Pages
-import DashboardHome from "./pages/Dashboard/Home";
-import AdminAttendancePage from "./pages/Admin/AdminAttendancePage";
-import AcademicSessionsPage from "./pages/Admin/AcademicSessionsPage";
-import AcademicsPage from "./pages/Admin/AcademicsPage";
-import RoomsPage from "./pages/Admin/RoomsPage";
-import AnnouncementsPage from "./pages/Admin/AnnouncementsPage";
-import StaffManagementPage from "./pages/Admin/StaffManagementPage";
-import StudentsManagementPage from "./pages/Admin/StudentsManagementPage";
-import TimetableManagementPage from "./pages/Admin/TimetableManagementPage";
-import AttendanceManagementPage from "./pages/Admin/AttendanceManagementPage";
-import ExamsManagementPage from "./pages/Admin/ExamsManagementPage";
-import PromotionsPage from "./pages/Admin/PromotionsPage";
-import AcademicReportsPage from "./pages/Admin/AcademicReportsPage";
-import FeesManagementPage from "./pages/Admin/FeesManagementPage";
-import PayrollManagementPage from "./pages/Admin/PayrollManagementPage";
-import FinanceManagementPage from "./pages/Admin/FinanceManagementPage";
-import CompetitionsPage from "./pages/Admin/CompetitionsPage";
-import UserProfiles from "./pages/UserProfiles";
-import Calendar from "./pages/Calendar";
-import FormElements from "./pages/Forms/FormElements";
-import BasicTables from "./pages/Tables/BasicTables";
-import Blank from "./pages/OtherPage/Blank";
 import NotFound from "./pages/OtherPage/NotFound";
 
-// Charts
-import LineChart from "./pages/Charts/LineChart";
-import BarChart from "./pages/Charts/BarChart";
+// Lazy-loaded Dashboard & Admin Portal Pages
+const DashboardHome = lazy(() => import("./pages/Dashboard/Home"));
+const AdminAttendancePage = lazy(() => import("./pages/Admin/AdminAttendancePage"));
+const AcademicSessionsPage = lazy(() => import("./pages/Admin/AcademicSessionsPage"));
+const AcademicsPage = lazy(() => import("./pages/Admin/AcademicsPage"));
+const RoomsPage = lazy(() => import("./pages/Admin/RoomsPage"));
+const AnnouncementsPage = lazy(() => import("./pages/Admin/AnnouncementsPage"));
+const StaffManagementPage = lazy(() => import("./pages/Admin/StaffManagementPage"));
+const StudentsManagementPage = lazy(() => import("./pages/Admin/StudentsManagementPage"));
+const TimetableManagementPage = lazy(() => import("./pages/Admin/TimetableManagementPage"));
+const AttendanceManagementPage = lazy(() => import("./pages/Admin/AttendanceManagementPage"));
+const ExamsManagementPage = lazy(() => import("./pages/Admin/ExamsManagementPage"));
+const PromotionsPage = lazy(() => import("./pages/Admin/PromotionsPage"));
+const AcademicReportsPage = lazy(() => import("./pages/Admin/AcademicReportsPage"));
+const FeesManagementPage = lazy(() => import("./pages/Admin/FeesManagementPage"));
+const PayrollManagementPage = lazy(() => import("./pages/Admin/PayrollManagementPage"));
+const FinanceManagementPage = lazy(() => import("./pages/Admin/FinanceManagementPage"));
+const CompetitionsPage = lazy(() => import("./pages/Admin/CompetitionsPage"));
+const Calendar = lazy(() => import("./pages/Calendar"));
+const UserProfiles = lazy(() => import("./pages/UserProfiles"));
 
-// Student Portal Pages
-import StudentDashboard from "./pages/Student/StudentDashboard";
-import StudentProfilePage from "./pages/Student/StudentProfilePage";
-import StudentResults from "./pages/Student/StudentResults";
-import StudentFeeRecord from "./pages/Student/StudentFeeRecord";
-import StudentAttendance from "./pages/Student/StudentAttendance";
+// Lazy-loaded Student & Teacher Portal Pages
+const StudentDashboard = lazy(() => import("./pages/Student/StudentDashboard"));
+const StudentProfilePage = lazy(() => import("./pages/Student/StudentProfilePage"));
+const StudentResults = lazy(() => import("./pages/Student/StudentResults"));
+const StudentFeeRecord = lazy(() => import("./pages/Student/StudentFeeRecord"));
+const StudentAttendance = lazy(() => import("./pages/Student/StudentAttendance"));
+const TeacherDashboard = lazy(() => import("./pages/Teacher/TeacherDashboard"));
+const TeacherAttendancePage = lazy(() => import("./pages/Teacher/TeacherAttendancePage"));
+const TeacherResultsPage = lazy(() => import("./pages/Teacher/TeacherResultsPage"));
 
-// Teacher Portal Pages
-import TeacherDashboard from "./pages/Teacher/TeacherDashboard";
-import TeacherAttendancePage from "./pages/Teacher/TeacherAttendancePage";
-import TeacherResultsPage from "./pages/Teacher/TeacherResultsPage";
+// Lazy-loaded TailAdmin Reference Pages
+const FormElements = lazy(() => import("./pages/Forms/FormElements"));
+const BasicTables = lazy(() => import("./pages/Tables/BasicTables"));
+const Blank = lazy(() => import("./pages/OtherPage/Blank"));
+const LineChart = lazy(() => import("./pages/Charts/LineChart"));
+const BarChart = lazy(() => import("./pages/Charts/BarChart"));
+const Alerts = lazy(() => import("./pages/UiElements/Alerts"));
+const Avatars = lazy(() => import("./pages/UiElements/Avatars"));
+const Badges = lazy(() => import("./pages/UiElements/Badges"));
+const Buttons = lazy(() => import("./pages/UiElements/Buttons"));
+const Images = lazy(() => import("./pages/UiElements/Images"));
 
-// UI Elements
-import Alerts from "./pages/UiElements/Alerts";
-import Avatars from "./pages/UiElements/Avatars";
-import Badges from "./pages/UiElements/Badges";
-import Buttons from "./pages/UiElements/Buttons";
-import Images from "./pages/UiElements/Images";
+function AdminRoute({ element }: { element: React.ReactNode }) {
+  return <ProtectedRoute requiredRoles={["ADMIN"]}>{element}</ProtectedRoute>;
+}
 
 export default function App() {
   return (
-    <>
-      <Router>
-        <ScrollToTop />
+    <Router>
+      <ScrollToTop />
+      <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public Website Layout (Accessible without login) */}
           <Route element={<PublicLayout />}>
@@ -95,135 +97,22 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardHome />} />
             <Route path="/attendance" element={<AdminAttendancePage />} />
 
-            {/* Admin Portal — Phase 1 Modules (ADMIN only) */}
-            <Route
-              path="/admin/sessions"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <AcademicSessionsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/academics"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <AcademicsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/rooms"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <RoomsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/announcements"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <AnnouncementsPage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Admin Portal — Phase 2 Modules (ADMIN only) */}
-            <Route
-              path="/admin/staff"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <StaffManagementPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/students"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <StudentsManagementPage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Admin Portal — Phase 3 Modules (ADMIN only) */}
-            <Route
-              path="/admin/timetable"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <TimetableManagementPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/attendance"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <AttendanceManagementPage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Admin Portal - Phase 4 Modules (ADMIN only) */}
-            <Route
-              path="/admin/exams"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <ExamsManagementPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/promotions"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <PromotionsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/reports"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <AcademicReportsPage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Admin Portal - Phase 5 Modules (ADMIN only) */}
-            <Route
-              path="/admin/fees"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <FeesManagementPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/payroll"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <PayrollManagementPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/finance"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <FinanceManagementPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/competitions"
-              element={
-                <ProtectedRoute requiredRoles={["ADMIN"]}>
-                  <CompetitionsPage />
-                </ProtectedRoute>
-              }
-            />
+            {/* Admin Portal Phases 1-5 (ADMIN only) */}
+            <Route path="/admin/sessions" element={<AdminRoute element={<AcademicSessionsPage />} />} />
+            <Route path="/admin/academics" element={<AdminRoute element={<AcademicsPage />} />} />
+            <Route path="/admin/rooms" element={<AdminRoute element={<RoomsPage />} />} />
+            <Route path="/admin/announcements" element={<AdminRoute element={<AnnouncementsPage />} />} />
+            <Route path="/admin/staff" element={<AdminRoute element={<StaffManagementPage />} />} />
+            <Route path="/admin/students" element={<AdminRoute element={<StudentsManagementPage />} />} />
+            <Route path="/admin/timetable" element={<AdminRoute element={<TimetableManagementPage />} />} />
+            <Route path="/admin/attendance" element={<AdminRoute element={<AttendanceManagementPage />} />} />
+            <Route path="/admin/exams" element={<AdminRoute element={<ExamsManagementPage />} />} />
+            <Route path="/admin/promotions" element={<AdminRoute element={<PromotionsPage />} />} />
+            <Route path="/admin/reports" element={<AdminRoute element={<AcademicReportsPage />} />} />
+            <Route path="/admin/fees" element={<AdminRoute element={<FeesManagementPage />} />} />
+            <Route path="/admin/payroll" element={<AdminRoute element={<PayrollManagementPage />} />} />
+            <Route path="/admin/finance" element={<AdminRoute element={<FinanceManagementPage />} />} />
+            <Route path="/admin/competitions" element={<AdminRoute element={<CompetitionsPage />} />} />
 
             {/* Student Portal Routes */}
             <Route path="/student/profile" element={<StudentProfilePage />} />
@@ -237,25 +126,17 @@ export default function App() {
             <Route path="/teacher/attendance" element={<TeacherAttendancePage />} />
             <Route path="/teacher/results" element={<TeacherResultsPage />} />
 
-            {/* Other Pages */}
+            {/* Shared & Reference Routes */}
             <Route path="/profile" element={<UserProfiles />} />
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/blank" element={<Blank />} />
-
-            {/* Forms */}
             <Route path="/form-elements" element={<FormElements />} />
-
-            {/* Tables */}
             <Route path="/basic-tables" element={<BasicTables />} />
-
-            {/* UI Elements */}
             <Route path="/alerts" element={<Alerts />} />
             <Route path="/avatars" element={<Avatars />} />
             <Route path="/badge" element={<Badges />} />
             <Route path="/buttons" element={<Buttons />} />
             <Route path="/images" element={<Images />} />
-
-            {/* Charts */}
             <Route path="/line-chart" element={<LineChart />} />
             <Route path="/bar-chart" element={<BarChart />} />
           </Route>
@@ -270,14 +151,10 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-
-          {/* Access Control Forbidden Page */}
           <Route path="/unauthorized" element={<Unauthorized />} />
-
-          {/* Fallback Route */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </Router>
-    </>
+      </Suspense>
+    </Router>
   );
 }

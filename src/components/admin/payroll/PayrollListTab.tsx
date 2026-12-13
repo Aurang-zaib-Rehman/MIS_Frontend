@@ -1,20 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { DocsIcon, DollarLineIcon, PlusIcon, UserMoneyIcon } from "@/icons";
+import React, { useEffect, useMemo, useState } from "react";
+import { PlusIcon, UserMoneyIcon } from "@/icons";
 import ComponentCard from "@/components/common/ComponentCard";
 import Alert from "@/components/ui/alert/Alert";
-import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import Label from "@/components/form/Label";
-import {
-  AdminDataTable,
-  FormSelect,
-  PAYROLL_STATUS_BADGE,
-  type AdminTableColumn,
-} from "@/components/admin/common";
+import { AdminDataTable, ApiErrorAlert, FormSelect } from "@/components/admin/common";
 import {
   formatCurrency,
-  formatMonthLabel,
-  getApiErrorMessage,
   listPayroll,
   PAYROLL_STATUSES,
   type PaginationMeta,
@@ -22,6 +14,7 @@ import {
   type PayrollStatus,
   type StaffMember,
 } from "@/services/admin";
+import { buildPayrollColumns } from "./payrollColumns";
 import GeneratePayrollModal from "./GeneratePayrollModal";
 import AdjustPayrollModal from "./AdjustPayrollModal";
 import PaySalaryModal from "./PaySalaryModal";
@@ -47,7 +40,7 @@ const PayrollListTab: React.FC<PayrollListTabProps> = ({ staffList }) => {
   });
   const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [isGenOpen, setIsGenOpen] = useState(false);
@@ -64,7 +57,7 @@ const PayrollListTab: React.FC<PayrollListTabProps> = ({ staffList }) => {
       await Promise.resolve();
       if (!active) return;
       setIsLoading(true);
-      setErrorMsg(null);
+      setError(null);
       try {
         const res = await listPayroll({
           month: month || undefined,
@@ -77,7 +70,7 @@ const PayrollListTab: React.FC<PayrollListTabProps> = ({ staffList }) => {
         setTotals(res.totals);
         setPagination(res.pagination);
       } catch (err: unknown) {
-        if (active) setErrorMsg(getApiErrorMessage(err, "Failed to load payroll."));
+        if (active) setError(err);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -88,117 +81,21 @@ const PayrollListTab: React.FC<PayrollListTabProps> = ({ staffList }) => {
     };
   }, [month, status, page, reloadKey]);
 
-  const columns: AdminTableColumn<PayrollRecord>[] = [
-    {
-      key: "staff",
-      header: "Staff",
-      render: (r) => (
-        <div>
-          <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-            {r.staff.fullName}
-          </p>
-          <p className="text-xs text-gray-500">
-            {r.staff.designation} | {formatMonthLabel(r.month)}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "basic",
-      header: "Basic / Adj.",
-      render: (r) => (
-        <div className="text-sm">
-          <p>{formatCurrency(r.basicSalary)}</p>
-          <p className="text-xs text-gray-500">
-            +{formatCurrency(r.bonus)} / -{formatCurrency(r.deductions + r.advanceDeduction)}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "net",
-      header: "Net / Paid",
-      render: (r) => (
-        <div className="text-sm">
-          <p className="font-semibold text-gray-800 dark:text-white/90">
-            {formatCurrency(r.netPayable)}
-          </p>
-          <p className="text-xs text-success-600 dark:text-success-400">
-            Paid: {formatCurrency(r.paid)}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "remaining",
-      header: "Remaining",
-      render: (r) => (
-        <span className="text-sm font-medium">{formatCurrency(r.remaining)}</span>
-      ),
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (r) => (
-        <Badge color={PAYROLL_STATUS_BADGE[r.status]} size="sm">
-          {r.status}
-        </Badge>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      align: "end",
-      render: (r) => (
-        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-          {(r.status === "Generated" || r.status === "Partially Paid") && (
-            <Button
-              type="button"
-              size="sm"
-              startIcon={<DollarLineIcon className="h-3.5 w-3.5" />}
-              onClick={() => setPayingPayroll(r)}
-            >
-              Pay
-            </Button>
-          )}
-          {r.status === "Generated" && (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setAdjustModal({ mode: "adjust", payroll: r })}
-              >
-                Adjust
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setAdjustModal({ mode: "cancel", payroll: r })}
-              >
-                Cancel
-              </Button>
-            </>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            startIcon={<DocsIcon className="h-3.5 w-3.5" />}
-            onClick={() => setSlipPayrollId(r.id)}
-          >
-            Slip
-          </Button>
-        </div>
-      ),
-    },
-  ];
+  const columns = useMemo(
+    () =>
+      buildPayrollColumns({
+        onPay: setPayingPayroll,
+        onAdjust: (p) => setAdjustModal({ mode: "adjust", payroll: p }),
+        onCancel: (p) => setAdjustModal({ mode: "cancel", payroll: p }),
+        onPrintSlip: setSlipPayrollId,
+      }),
+    [],
+  );
 
   return (
     <>
       <ComponentCard title="Staff Salary Payroll">
-        {errorMsg && <Alert variant="error" title="Error" message={errorMsg} />}
+        <ApiErrorAlert error={error} onRetry={() => setReloadKey((k) => k + 1)} />
         {successMsg && <Alert variant="success" title="Saved" message={successMsg} />}
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -306,10 +203,7 @@ const PayrollListTab: React.FC<PayrollListTabProps> = ({ staffList }) => {
         }}
       />
 
-      <SalarySlipModal
-        payrollId={slipPayrollId}
-        onClose={() => setSlipPayrollId(null)}
-      />
+      <SalarySlipModal payrollId={slipPayrollId} onClose={() => setSlipPayrollId(null)} />
     </>
   );
 };

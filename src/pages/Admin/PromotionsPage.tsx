@@ -1,16 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { CheckLineIcon, SparkIcon } from "@/icons";
+import { SparkIcon } from "@/icons";
 import PageMeta from "@/components/common/PageMeta";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
-import {
-  ConfirmDialog,
-  FormDateInput,
-  FormSelect,
-} from "@/components/admin/common";
+import { ApiErrorAlert, ConfirmDialog, FormSelect } from "@/components/admin/common";
 import {
   applyPromotions,
   getApiErrorMessage,
@@ -24,6 +20,7 @@ import {
   type PromotionCandidatesResponse,
 } from "@/services/admin";
 import PromotionCandidatesTable from "@/components/admin/promotions/PromotionCandidatesTable";
+import PromotionApplyBar from "@/components/admin/promotions/PromotionApplyBar";
 
 const PromotionsPage: React.FC = () => {
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -189,7 +186,7 @@ const PromotionsPage: React.FC = () => {
       <PageBreadcrumb pageTitle="Annual Promotions" />
 
       <div className="space-y-6">
-        {errorMsg && <Alert variant="error" title="Error" message={errorMsg} />}
+        <ApiErrorAlert error={errorMsg} onRetry={() => setReloadKey((k) => k + 1)} />
         {successMsg && <Alert variant="success" title="Promotions Applied" message={successMsg} />}
 
         <ComponentCard title="Promotion Candidates">
@@ -260,42 +257,17 @@ const PromotionsPage: React.FC = () => {
           />
 
           {candidatesData && candidatesData.data.length > 0 && (
-            <div className="grid grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-3 dark:border-gray-800 dark:bg-gray-900/40">
-              <FormSelect
-                label="Target Academic Session"
-                required={needsTargetSession}
-                value={targetSessionId}
-                onChange={setTargetSessionId}
-                options={eligibleTargetSessions.map((s) => ({
-                  value: String(s.id),
-                  label: s.name,
-                }))}
-                emptyOptionLabel={
-                  eligibleTargetSessions.length
-                    ? "Select next session"
-                    : "Create a newer session first"
-                }
-              />
-
-              <FormDateInput
-                label="Promotion Date"
-                value={promotionDate}
-                onChange={setPromotionDate}
-              />
-
-              <div className="flex items-end">
-                <Button
-                  type="button"
-                  size="sm"
-                  className="w-full"
-                  startIcon={<CheckLineIcon className="h-4 w-4" />}
-                  onClick={handleOpenConfirm}
-                  disabled={selectedDecisions.length === 0 || isApplying}
-                >
-                  Apply Selected Decisions
-                </Button>
-              </div>
-            </div>
+            <PromotionApplyBar
+              eligibleTargetSessions={eligibleTargetSessions}
+              targetSessionId={targetSessionId}
+              onTargetSessionChange={setTargetSessionId}
+              promotionDate={promotionDate}
+              onPromotionDateChange={setPromotionDate}
+              needsTargetSession={needsTargetSession}
+              selectedCount={selectedDecisions.length}
+              isApplying={isApplying}
+              onApplyClick={handleOpenConfirm}
+            />
           )}
         </ComponentCard>
       </div>

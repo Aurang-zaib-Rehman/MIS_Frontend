@@ -10,9 +10,9 @@ import { Modal } from "@/components/ui/modal";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
-import { SecureTextArea } from "@/components/security";
 import {
   AdminDataTable,
+  ApiErrorAlert,
   ConfirmDialog,
   RESULT_STATUS_BADGE,
   type AdminTableColumn,
@@ -27,6 +27,7 @@ import {
   type PaperStudentResult,
 } from "@/services/admin";
 import CorrectMarkModal from "./CorrectMarkModal";
+import PaperSendBackBox from "./PaperSendBackBox";
 
 interface PaperMarksModalProps {
   examId: number | null;
@@ -244,7 +245,7 @@ const PaperMarksModal: React.FC<PaperMarksModalProps> = ({
 
         {errorMsg && (
           <div className="mt-4">
-            <Alert variant="error" title="Error" message={errorMsg} />
+            <ApiErrorAlert error={errorMsg} />
           </div>
         )}
         {successMsg && (
@@ -254,36 +255,16 @@ const PaperMarksModal: React.FC<PaperMarksModalProps> = ({
         )}
 
         {showSendBack && (
-          <form
+          <PaperSendBackBox
+            reason={sendBackReason}
+            onReasonChange={setSendBackReason}
+            isSubmitting={isActing}
+            onCancel={() => {
+              setShowSendBack(false);
+              setSendBackReason("");
+            }}
             onSubmit={handleSendBackSubmit}
-            className="mt-4 rounded-xl border border-warning-200 bg-warning-50/50 p-4 dark:border-warning-500/30 dark:bg-warning-500/10"
-          >
-            <SecureTextArea
-              label="Reason for Sending Back"
-              required
-              rows={2}
-              maxLength={300}
-              value={sendBackReason}
-              onValueChange={setSendBackReason}
-              placeholder="Specify what the teacher needs to review"
-            />
-            <div className="mt-3 flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setShowSendBack(false);
-                  setSendBackReason("");
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" size="sm" disabled={isActing}>
-                {isActing ? "Sending..." : "Confirm Send Back"}
-              </Button>
-            </div>
-          </form>
+          />
         )}
 
         <div className="mt-5 max-h-[60vh] overflow-y-auto pr-1">

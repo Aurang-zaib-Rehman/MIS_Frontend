@@ -15,6 +15,7 @@ import type {
   Role,
 } from "@/types/auth";
 import { AuthService } from "@/services/authService";
+import { AUTH_EXPIRED_EVENT } from "@/services/apiClient";
 import {
   hasRolePermission,
   ROLE_DEFAULT_REDIRECTS,
@@ -55,6 +56,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       setCurrentUser(null);
       return null;
     }
+  }, []);
+
+  // Sync logout immediately whenever apiClient receives an HTTP 401
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      setCurrentUser(null);
+      setIsLoading(false);
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    return () => {
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    };
   }, []);
 
   // Validate JWT token with live backend (/api/auth/me) on application mount

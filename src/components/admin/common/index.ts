@@ -1,5 +1,6 @@
 export { default as AdminDataTable } from "./AdminDataTable";
 export type { AdminTableColumn } from "./AdminDataTable";
+export { default as ApiErrorAlert } from "./ApiErrorAlert";
 export { default as ConfirmDialog } from "./ConfirmDialog";
 export { default as EmptyState } from "./EmptyState";
 export { default as FormDateInput } from "./FormDateInput";

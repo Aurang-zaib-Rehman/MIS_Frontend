@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { PieChartIcon } from "@/icons";
-import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Label from "@/components/form/Label";
 import {
   AdminDataTable,
+  ApiErrorAlert,
   FormDateInput,
   FormSelect,
   PrintableReportLayout,
@@ -17,7 +17,6 @@ import {
   formatCurrency,
   formatDisplayDate,
   formatMonthLabel,
-  getApiErrorMessage,
   getFeeCollectionReport,
   getFeeDefaultersReport,
   getFeeDuesReport,
@@ -26,13 +25,13 @@ import {
   type FeeDefaulterRow,
   type FeeDueRow,
 } from "@/services/admin";
+import FeeCollectionReportView from "./FeeCollectionReportView";
 
 interface FeeReportsTabProps {
   darjas: Darja[];
 }
 
 type FeeReportView = "dues" | "defaulters" | "collection";
-
 const REPORT_TABS: TabOption<FeeReportView>[] = [
   { key: "dues", label: "Pending Dues" },
   { key: "defaulters", label: "Defaulters" },
@@ -55,7 +54,8 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
   const [defaultersTotals, setDefaultersTotals] = useState({ students: 0, overdueAmount: 0 });
   const [collectionData, setCollectionData] = useState<FeeCollectionReport | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -63,7 +63,7 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
       await Promise.resolve();
       if (!active) return;
       setIsLoading(true);
-      setErrorMsg(null);
+      setError(null);
       try {
         if (view === "dues") {
           const res = await getFeeDuesReport({
@@ -92,7 +92,7 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
           if (active) setCollectionData(res);
         }
       } catch (err: unknown) {
-        if (active) setErrorMsg(getApiErrorMessage(err, "Failed to load fee report."));
+        if (active) setError(err);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -101,7 +101,7 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
     return () => {
       active = false;
     };
-  }, [view, month, darjaId, fromDate, toDate]);
+  }, [view, month, darjaId, fromDate, toDate, reloadKey]);
 
   const duesCols: AdminTableColumn<FeeDueRow>[] = [
     {
@@ -119,26 +119,16 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
       header: "Student",
       render: (r) => (
         <div>
-          <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-            {r.student.fullName}
-          </p>
+          <p className="text-sm font-medium text-gray-800 dark:text-white/90">{r.student.fullName}</p>
           <p className="text-xs text-gray-500">{r.student.admissionNo}</p>
         </div>
       ),
     },
-    {
-      key: "dueDate",
-      header: "Due Date",
-      render: (r) => <span className="text-sm">{formatDisplayDate(r.dueDate)}</span>,
-    },
+    { key: "dueDate", header: "Due Date", render: (r) => <span className="text-sm">{formatDisplayDate(r.dueDate)}</span> },
     {
       key: "outstanding",
       header: "Outstanding",
-      render: (r) => (
-        <span className="text-sm font-semibold text-error-600 dark:text-error-400">
-          {formatCurrency(r.outstanding)}
-        </span>
-      ),
+      render: (r) => <span className="text-sm font-semibold text-error-600">{formatCurrency(r.outstanding)}</span>,
     },
     {
       key: "status",
@@ -158,18 +148,14 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
       header: "Student",
       render: (r) => (
         <div>
-          <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-            {r.student.fullName}
-          </p>
-          <p className="text-xs text-gray-500">
-            {r.student.admissionNo} | {r.darja ?? "Unassigned"}
-          </p>
+          <p className="text-sm font-medium text-gray-800 dark:text-white/90">{r.student.fullName}</p>
+          <p className="text-xs text-gray-500">{r.student.admissionNo} | {r.darja ?? "Unassigned"}</p>
         </div>
       ),
     },
     {
       key: "guardian",
-      header: "Guardian Contact",
+      header: "Guardian",
       render: (r) => (
         <div className="text-sm">
           <p className="text-gray-800 dark:text-white/90">{r.guardian.fullName}</p>
@@ -177,40 +163,22 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
         </div>
       ),
     },
-    {
-      key: "vouchers",
-      header: "Overdue Vouchers",
-      render: (r) => <span className="text-sm">{r.overdueVouchers}</span>,
-    },
-    {
-      key: "oldest",
-      header: "Oldest Due",
-      render: (r) => <span className="text-sm">{formatDisplayDate(r.oldestDueDate)}</span>,
-    },
+    { key: "vouchers", header: "Overdue", render: (r) => <span className="text-sm">{r.overdueVouchers}</span> },
+    { key: "oldest", header: "Oldest Due", render: (r) => <span className="text-sm">{formatDisplayDate(r.oldestDueDate)}</span> },
     {
       key: "amount",
       header: "Overdue Amount",
       align: "end",
-      render: (r) => (
-        <span className="text-sm font-semibold text-error-600 dark:text-error-400">
-          {formatCurrency(r.overdueAmount)}
-        </span>
-      ),
+      render: (r) => <span className="text-sm font-semibold text-error-600">{formatCurrency(r.overdueAmount)}</span>,
     },
   ];
 
   return (
     <div className="space-y-5">
-      {errorMsg && <Alert variant="error" title="Error" message={errorMsg} />}
+      <ApiErrorAlert error={error} onRetry={() => setReloadKey((k) => k + 1)} />
 
       <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] print:hidden">
-        <TabSwitch
-          tabs={REPORT_TABS}
-          activeKey={view}
-          onChange={setView}
-          ariaLabel="Fee report views"
-          compact
-        />
+        <TabSwitch tabs={REPORT_TABS} activeKey={view} onChange={setView} ariaLabel="Fee report views" compact />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {view === "dues" && (
@@ -237,12 +205,7 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
           {view === "collection" && (
             <>
               <FormDateInput label="From Date" value={fromDate} onChange={setFromDate} />
-              <FormDateInput
-                label="To Date"
-                min={fromDate || undefined}
-                value={toDate}
-                onChange={setToDate}
-              />
+              <FormDateInput label="To Date" min={fromDate || undefined} value={toDate} onChange={setToDate} />
             </>
           )}
         </div>
@@ -256,14 +219,7 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
             { label: "Total Outstanding", value: formatCurrency(duesTotals.outstanding) },
           ]}
         >
-          <AdminDataTable
-            columns={duesCols}
-            rows={duesRows}
-            rowKey={(r) => r.voucherId}
-            isLoading={isLoading}
-            emptyIcon={<PieChartIcon className="h-7 w-7 text-gray-400" />}
-            emptyTitle="No pending dues"
-          />
+          <AdminDataTable columns={duesCols} rows={duesRows} rowKey={(r) => r.voucherId} isLoading={isLoading} emptyIcon={<PieChartIcon className="h-7 w-7 text-gray-400" />} emptyTitle="No pending dues" />
         </PrintableReportLayout>
       )}
 
@@ -275,79 +231,12 @@ const FeeReportsTab: React.FC<FeeReportsTabProps> = ({ darjas }) => {
             { label: "Total Overdue", value: formatCurrency(defaultersTotals.overdueAmount) },
           ]}
         >
-          <AdminDataTable
-            columns={defaulterCols}
-            rows={defaultersRows}
-            rowKey={(r) => r.student.id}
-            isLoading={isLoading}
-            emptyIcon={<PieChartIcon className="h-7 w-7 text-gray-400" />}
-            emptyTitle="No overdue defaulters"
-          />
+          <AdminDataTable columns={defaulterCols} rows={defaultersRows} rowKey={(r) => r.student.id} isLoading={isLoading} emptyIcon={<PieChartIcon className="h-7 w-7 text-gray-400" />} emptyTitle="No overdue defaulters" />
         </PrintableReportLayout>
       )}
 
       {view === "collection" && (
-        <PrintableReportLayout
-          title="Fee Collection Summary"
-          metadata={[
-            {
-              label: "Period",
-              value: `${formatDisplayDate(collectionData?.fromDate ?? fromDate)} to ${formatDisplayDate(collectionData?.toDate ?? toDate)}`,
-            },
-            {
-              label: "Total Collected",
-              value: formatCurrency(collectionData?.totalCollected ?? 0),
-            },
-            { label: "Payments", value: String(collectionData?.payments ?? 0) },
-          ]}
-        >
-          <div className="space-y-5">
-            <div>
-              <h4 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
-                Collection by Payment Method
-              </h4>
-              <AdminDataTable
-                columns={[
-                  { key: "method", header: "Method", render: (r) => <span className="text-sm font-medium">{r.method}</span> },
-                  { key: "payments", header: "Payments", render: (r) => <span className="text-sm">{r.payments}</span> },
-                  {
-                    key: "amount",
-                    header: "Amount",
-                    align: "end",
-                    render: (r) => <span className="text-sm font-semibold">{formatCurrency(r.amount)}</span>,
-                  },
-                ]}
-                rows={collectionData?.byMethod ?? []}
-                rowKey={(r) => r.method}
-                isLoading={isLoading}
-                emptyTitle="No fee collections in this period"
-              />
-            </div>
-
-            {(collectionData?.byDay.length ?? 0) > 0 && (
-              <div>
-                <h4 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
-                  Daily Collection Breakdown
-                </h4>
-                <AdminDataTable
-                  columns={[
-                    { key: "date", header: "Date", render: (r) => <span className="text-sm">{formatDisplayDate(r.date)}</span> },
-                    { key: "payments", header: "Payments", render: (r) => <span className="text-sm">{r.payments}</span> },
-                    {
-                      key: "amount",
-                      header: "Amount",
-                      align: "end",
-                      render: (r) => <span className="text-sm font-semibold">{formatCurrency(r.amount)}</span>,
-                    },
-                  ]}
-                  rows={collectionData?.byDay ?? []}
-                  rowKey={(r) => r.date}
-                  emptyTitle="No daily breakdown"
-                />
-              </div>
-            )}
-          </div>
-        </PrintableReportLayout>
+        <FeeCollectionReportView data={collectionData} fromDate={fromDate} toDate={toDate} isLoading={isLoading} />
       )}
     </div>
   );

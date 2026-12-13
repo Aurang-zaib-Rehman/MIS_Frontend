@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import Alert from "@/components/ui/alert/Alert";
-import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { SecureTextArea } from "@/components/security";
 import {
-  COMPETITION_STATUS_BADGE,
+  ApiErrorAlert,
   ConfirmDialog,
   TabSwitch,
   type TabOption,
 } from "@/components/admin/common";
 import {
   completeCompetition,
-  formatDisplayDate,
   getApiErrorMessage,
   getCompetition,
   getCompetitionResults,
@@ -24,6 +22,7 @@ import {
   type StaffMember,
   type StudentRecord,
 } from "@/services/admin";
+import CompetitionLifecycleHeader from "./CompetitionLifecycleHeader";
 import CompetitionSetupTab from "./CompetitionSetupTab";
 import CompetitionParticipantsTab from "./CompetitionParticipantsTab";
 import CompetitionResultsSection from "./CompetitionResultsSection";
@@ -149,59 +148,17 @@ const CompetitionDetailModal: React.FC<CompetitionDetailModalProps> = ({
         onClose={() => !isActing && onClose()}
         className="max-w-4xl p-6 sm:p-8"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between pr-8">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                {detail?.title ?? "Competition Setup"}
-              </h4>
-              {detail && (
-                <Badge color={COMPETITION_STATUS_BADGE[detail.status]} size="sm">
-                  {detail.status}
-                </Badge>
-              )}
-            </div>
-            {detail && (
-              <p className="mt-1 text-sm text-gray-500">
-                {formatDisplayDate(detail.date)} | Policy: {detail.scoringPolicy} | Max Marks:{" "}
-                {detail.maxMarks}
-              </p>
-            )}
-          </div>
-
-          {detail && (
-            <div className="flex flex-wrap gap-2">
-              {detail.status === "Upcoming" && (
-                <Button size="sm" onClick={() => setConfirmAction("start")}>
-                  Start Competition
-                </Button>
-              )}
-              {detail.status === "Ongoing" && (
-                <Button size="sm" onClick={() => setConfirmAction("complete")}>
-                  Complete
-                </Button>
-              )}
-              {detail.status === "Completed" && (
-                <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowReopen((p) => !p)}
-                  >
-                    Reopen
-                  </Button>
-                  <Button size="sm" onClick={() => setConfirmAction("publish")}>
-                    Publish Results
-                  </Button>
-                </>
-              )}
-            </div>
-          )}
-        </div>
+        <CompetitionLifecycleHeader
+          detail={detail}
+          onStart={() => setConfirmAction("start")}
+          onComplete={() => setConfirmAction("complete")}
+          onToggleReopen={() => setShowReopen((p) => !p)}
+          onPublish={() => setConfirmAction("publish")}
+        />
 
         {errorMsg && (
           <div className="mt-4">
-            <Alert variant="error" title="Error" message={errorMsg} />
+            <ApiErrorAlert error={errorMsg} />
           </div>
         )}
         {successMsg && (

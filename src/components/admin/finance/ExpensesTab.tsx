@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { DollarLineIcon, PencilIcon, PlusIcon } from "@/icons";
+import { DollarLineIcon, PlusIcon } from "@/icons";
 import ComponentCard from "@/components/common/ComponentCard";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import {
   AdminDataTable,
+  ApiErrorAlert,
   FormDateInput,
   FormSelect,
   type AdminTableColumn,
@@ -14,7 +15,6 @@ import {
   EXPENSE_FUNDING_SOURCES,
   formatCurrency,
   formatDisplayDate,
-  getApiErrorMessage,
   listDonations,
   listExpenses,
   type CampaignRecord,
@@ -24,6 +24,7 @@ import {
   type ExpenseRecord,
   type PaginationMeta,
 } from "@/services/admin";
+import ExpenseCategoriesCard from "./ExpenseCategoriesCard";
 import ExpenseCategoryModal from "./ExpenseCategoryModal";
 import ExpenseFormModal from "./ExpenseFormModal";
 
@@ -55,7 +56,7 @@ const ExpensesTab: React.FC<ExpensesTabProps> = ({
   });
   const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
@@ -68,7 +69,7 @@ const ExpensesTab: React.FC<ExpensesTabProps> = ({
       await Promise.resolve();
       if (!active) return;
       setIsLoading(true);
-      setErrorMsg(null);
+      setError(null);
       try {
         const res = await listExpenses({
           categoryId: categoryId ? Number(categoryId) : undefined,
@@ -83,7 +84,7 @@ const ExpensesTab: React.FC<ExpensesTabProps> = ({
         setTotalAmount(res.totalAmount);
         setPagination(res.pagination);
       } catch (err: unknown) {
-        if (active) setErrorMsg(getApiErrorMessage(err, "Failed to load expenses."));
+        if (active) setError(err);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -105,11 +106,7 @@ const ExpensesTab: React.FC<ExpensesTabProps> = ({
   };
 
   const columns: AdminTableColumn<ExpenseRecord>[] = [
-    {
-      key: "date",
-      header: "Date",
-      render: (r) => <span className="text-sm">{formatDisplayDate(r.date)}</span>,
-    },
+    { key: "date", header: "Date", render: (r) => <span className="text-sm">{formatDisplayDate(r.date)}</span> },
     {
       key: "category",
       header: "Category & Details",
@@ -128,12 +125,8 @@ const ExpensesTab: React.FC<ExpensesTabProps> = ({
           <Badge color="light" size="sm">
             {r.fundedBy}
           </Badge>
-          {r.donation && (
-            <p className="mt-1 text-xs text-gray-500">{r.donation.receiptNo}</p>
-          )}
-          {r.campaign && (
-            <p className="mt-1 text-xs text-gray-500">{r.campaign.title}</p>
-          )}
+          {r.donation && <p className="mt-1 text-xs text-gray-500">{r.donation.receiptNo}</p>}
+          {r.campaign && <p className="mt-1 text-xs text-gray-500">{r.campaign.title}</p>}
         </div>
       ),
     },
@@ -152,46 +145,20 @@ const ExpensesTab: React.FC<ExpensesTabProps> = ({
   return (
     <>
       <div className="space-y-5">
-        <ComponentCard title="Expense Categories">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-2">
-              {categories.length === 0 ? (
-                <span className="text-sm text-gray-500">No categories created yet.</span>
-              ) : (
-                categories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      setEditingCategory(cat);
-                      setIsCategoryModalOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-brand-300 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300"
-                  >
-                    <span>{cat.categoryName}</span>
-                    <span className="text-gray-400">({formatCurrency(cat.totalSpent)})</span>
-                    <PencilIcon className="h-3 w-3 text-gray-400" />
-                  </button>
-                ))
-              )}
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              startIcon={<PlusIcon className="h-4 w-4" />}
-              onClick={() => {
-                setEditingCategory(null);
-                setIsCategoryModalOpen(true);
-              }}
-            >
-              Add Category
-            </Button>
-          </div>
-        </ComponentCard>
+        <ExpenseCategoriesCard
+          categories={categories}
+          onAdd={() => {
+            setEditingCategory(null);
+            setIsCategoryModalOpen(true);
+          }}
+          onEdit={(cat) => {
+            setEditingCategory(cat);
+            setIsCategoryModalOpen(true);
+          }}
+        />
 
         <ComponentCard title="Institutional Expenses">
-          {errorMsg && <Alert variant="error" title="Error" message={errorMsg} />}
+          <ApiErrorAlert error={error} onRetry={() => setReloadKey((k) => k + 1)} />
           {successMsg && <Alert variant="success" title="Saved" message={successMsg} />}
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">

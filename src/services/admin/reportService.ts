@@ -1,85 +1,14 @@
 import { ApiError, apiClient, getApiBaseUrl, getStoredToken } from "@/services/apiClient";
+import type {
+  DonationsReport,
+  ExamResultsReport,
+  ExpensesReport,
+  PayrollReport,
+  StudentAttendanceReport,
+  StudentAttendanceReportParams,
+} from "./reportTypes";
 
-export interface StudentAttendanceReportParams {
-  fromDate?: string;
-  toDate?: string;
-  darjaId?: number;
-  courseId?: number;
-}
-
-export interface StudentAttendanceReportRow {
-  studentId: number;
-  admissionNo: string;
-  fullName: string;
-  totalClasses: number;
-  present: number;
-  late: number;
-  absent: number;
-  leave: number;
-  attendancePercent: number | null;
-}
-
-export interface StudentAttendanceReport {
-  report: {
-    title: string;
-    fromDate: string;
-    toDate: string;
-    darjaId: number | null;
-    courseId: number | null;
-    generatedAt: string;
-    generatedBy: string;
-  };
-  summary: {
-    students: number;
-    overallAttendancePercent: number | null;
-  };
-  data: StudentAttendanceReportRow[];
-}
-
-export interface ExamResultSubjectMark {
-  subject: string;
-  marksObtained: number | null;
-  totalMarks: number;
-  grade: string | null;
-  passed: boolean | null;
-}
-
-export interface ExamResultsReportRow {
-  studentId: number;
-  admissionNo: string;
-  fullName: string;
-  subjects: ExamResultSubjectMark[];
-  totalObtained: number;
-  totalMarks: number;
-  percentage: number;
-  complete: boolean;
-  result: "Pass" | "Fail" | "Incomplete";
-  position: number | null;
-}
-
-export interface ExamResultsReport {
-  report: {
-    title: string;
-    exam: {
-      id: number;
-      title: string;
-      type: string;
-      startDate: string;
-      darja: string;
-      session: string;
-      subjects: string[];
-    };
-    generatedAt: string;
-    generatedBy: string;
-  };
-  summary: {
-    students: number;
-    passed: number;
-    failed: number;
-    incomplete: number;
-  };
-  data: ExamResultsReportRow[];
-}
+export * from "./reportTypes";
 
 function buildQuery(params: Record<string, string | number | undefined>): string {
   const qs = new URLSearchParams();
@@ -100,89 +29,18 @@ export async function getStudentAttendanceReport(
     darjaId: params.darjaId,
     courseId: params.courseId,
   });
-  const suffix = query ? `?${query}` : "";
-  return apiClient.get<StudentAttendanceReport>(`/api/reports/student-attendance${suffix}`);
+  return apiClient.get<StudentAttendanceReport>(
+    `/api/reports/student-attendance${query ? `?${query}` : ""}`,
+  );
 }
 
 export async function getExamResultsReport(examId: number): Promise<ExamResultsReport> {
   return apiClient.get<ExamResultsReport>(`/api/reports/results?examId=${examId}`);
 }
 
-export interface PayrollReportRow {
-  payrollId: number;
-  staffId: number;
-  fullName: string;
-  designation: string;
-  basicSalary: number;
-  bonus: number;
-  deductions: number;
-  advanceDeduction: number;
-  netPayable: number;
-  paid: number;
-  remaining: number;
-  status: string;
-}
-
-export interface PayrollReport {
-  report: { title: string; month: string; generatedAt: string; generatedBy: string };
-  summary: {
-    salaries: number;
-    cancelled: number;
-    netPayable: number;
-    paid: number;
-    remaining: number;
-  };
-  data: PayrollReportRow[];
-}
-
-export interface DonationsReportRow {
-  id: number;
-  receiptNo: string;
-  date: string;
-  donor: string;
-  campaign: string;
-  amount: number;
-  method: string;
-  purpose: string | null;
-}
-
-export interface DonationsReport {
-  report: {
-    title: string;
-    fromDate: string;
-    toDate: string;
-    generatedAt: string;
-    generatedBy: string;
-  };
-  summary: { donations: number; totalAmount: number; byCampaign: Record<string, number> };
-  data: DonationsReportRow[];
-}
-
-export interface ExpensesReportRow {
-  id: number;
-  date: string;
-  category: string;
-  details: string;
-  amount: number;
-  fundedBy: string;
-}
-
-export interface ExpensesReport {
-  report: {
-    title: string;
-    fromDate: string;
-    toDate: string;
-    generatedAt: string;
-    generatedBy: string;
-  };
-  summary: { expenses: number; totalAmount: number; byCategory: Record<string, number> };
-  data: ExpensesReportRow[];
-}
-
 export async function getPayrollReport(month?: string): Promise<PayrollReport> {
   const query = buildQuery({ month });
-  const suffix = query ? `?${query}` : "";
-  return apiClient.get<PayrollReport>(`/api/reports/payroll${suffix}`);
+  return apiClient.get<PayrollReport>(`/api/reports/payroll${query ? `?${query}` : ""}`);
 }
 
 export async function getDonationsReport(params?: {
@@ -197,8 +55,7 @@ export async function getDonationsReport(params?: {
     donorId: params?.donorId,
     fundraisingId: params?.fundraisingId,
   });
-  const suffix = query ? `?${query}` : "";
-  return apiClient.get<DonationsReport>(`/api/reports/donations${suffix}`);
+  return apiClient.get<DonationsReport>(`/api/reports/donations${query ? `?${query}` : ""}`);
 }
 
 export async function getExpensesReport(params?: {
@@ -213,8 +70,7 @@ export async function getExpensesReport(params?: {
     categoryId: params?.categoryId,
     fundedBy: params?.fundedBy,
   });
-  const suffix = query ? `?${query}` : "";
-  return apiClient.get<ExpensesReport>(`/api/reports/expenses${suffix}`);
+  return apiClient.get<ExpensesReport>(`/api/reports/expenses${query ? `?${query}` : ""}`);
 }
 
 export async function downloadReportCsv(
@@ -228,9 +84,7 @@ export async function downloadReportCsv(
 
   const headers = new Headers();
   const token = getStoredToken();
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
+  if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const response = await fetch(url, { method: "GET", headers });
   if (!response.ok) {
