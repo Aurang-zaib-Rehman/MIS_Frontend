@@ -133,12 +133,6 @@ const navItems: NavItem[] = [
 
 const adminOtherNavItems: NavItem[] = [
   {
-    icon: <CheckLineIcon fontSize={24} />,
-    name: "Student Attendance",
-    key: "adminAttendance",
-    path: "/attendance",
-  },
-  {
     icon: <UserCircleIcon fontSize={24} />,
     name: "Profile",
     key: "userProfile",

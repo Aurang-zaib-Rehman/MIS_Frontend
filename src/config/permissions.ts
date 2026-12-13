@@ -111,17 +111,6 @@ export const ROUTE_ROLE_ACCESS: Record<string, Role[]> = {
   "/admin/payroll": ["ADMIN"],
   "/admin/finance": ["ADMIN"],
   "/admin/competitions": ["ADMIN"],
-  "/attendance": ["ADMIN"],
-  "/alerts": ["ADMIN"],
-  "/avatars": ["ADMIN"],
-  "/badge": ["ADMIN"],
-  "/buttons": ["ADMIN"],
-  "/images": ["ADMIN"],
-  "/line-chart": ["ADMIN"],
-  "/bar-chart": ["ADMIN"],
-  "/form-elements": ["ADMIN"], // Developer UI inputs showcase — restricted to Admin
-  "/basic-tables": ["ADMIN"], // Developer UI table showcase — restricted to Admin
-  "/blank": ["ADMIN"], // Generic template blank page — restricted to Admin
 
   // Student Portal Modules
   "/student/profile": ["STUDENT", "ADMIN"],

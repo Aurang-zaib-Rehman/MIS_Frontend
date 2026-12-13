@@ -23,7 +23,6 @@ import NotFound from "./pages/OtherPage/NotFound";
 
 // Lazy-loaded Dashboard & Admin Portal Pages
 const DashboardHome = lazy(() => import("./pages/Dashboard/Home"));
-const AdminAttendancePage = lazy(() => import("./pages/Admin/AdminAttendancePage"));
 const AcademicSessionsPage = lazy(() => import("./pages/Admin/AcademicSessionsPage"));
 const AcademicsPage = lazy(() => import("./pages/Admin/AcademicsPage"));
 const RoomsPage = lazy(() => import("./pages/Admin/RoomsPage"));
@@ -51,18 +50,6 @@ const StudentAttendance = lazy(() => import("./pages/Student/StudentAttendance")
 const TeacherDashboard = lazy(() => import("./pages/Teacher/TeacherDashboard"));
 const TeacherAttendancePage = lazy(() => import("./pages/Teacher/TeacherAttendancePage"));
 const TeacherResultsPage = lazy(() => import("./pages/Teacher/TeacherResultsPage"));
-
-// Lazy-loaded TailAdmin Reference Pages
-const FormElements = lazy(() => import("./pages/Forms/FormElements"));
-const BasicTables = lazy(() => import("./pages/Tables/BasicTables"));
-const Blank = lazy(() => import("./pages/OtherPage/Blank"));
-const LineChart = lazy(() => import("./pages/Charts/LineChart"));
-const BarChart = lazy(() => import("./pages/Charts/BarChart"));
-const Alerts = lazy(() => import("./pages/UiElements/Alerts"));
-const Avatars = lazy(() => import("./pages/UiElements/Avatars"));
-const Badges = lazy(() => import("./pages/UiElements/Badges"));
-const Buttons = lazy(() => import("./pages/UiElements/Buttons"));
-const Images = lazy(() => import("./pages/UiElements/Images"));
 
 function AdminRoute({ element }: { element: React.ReactNode }) {
   return <ProtectedRoute requiredRoles={["ADMIN"]}>{element}</ProtectedRoute>;
@@ -95,7 +82,6 @@ export default function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardHome />} />
-            <Route path="/attendance" element={<AdminAttendancePage />} />
 
             {/* Admin Portal Phases 1-5 (ADMIN only) */}
             <Route path="/admin/sessions" element={<AdminRoute element={<AcademicSessionsPage />} />} />
@@ -126,19 +112,9 @@ export default function App() {
             <Route path="/teacher/attendance" element={<TeacherAttendancePage />} />
             <Route path="/teacher/results" element={<TeacherResultsPage />} />
 
-            {/* Shared & Reference Routes */}
+            {/* Shared Routes */}
             <Route path="/profile" element={<UserProfiles />} />
             <Route path="/calendar" element={<Calendar />} />
-            <Route path="/blank" element={<Blank />} />
-            <Route path="/form-elements" element={<FormElements />} />
-            <Route path="/basic-tables" element={<BasicTables />} />
-            <Route path="/alerts" element={<Alerts />} />
-            <Route path="/avatars" element={<Avatars />} />
-            <Route path="/badge" element={<Badges />} />
-            <Route path="/buttons" element={<Buttons />} />
-            <Route path="/images" element={<Images />} />
-            <Route path="/line-chart" element={<LineChart />} />
-            <Route path="/bar-chart" element={<BarChart />} />
           </Route>
 
           {/* Auth Layout Pages */}
