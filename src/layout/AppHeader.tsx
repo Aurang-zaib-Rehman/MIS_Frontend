@@ -3,7 +3,9 @@
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
 import NotificationDropdown from "@/components/header/NotificationDropdown";
 import UserDropdown from "@/components/header/UserDropdown";
+import { getDefaultRouteForRole } from "@/config/permissions";
 import { useSidebar } from "@/context/SidebarContext";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/utils";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,6 +17,8 @@ const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
+  const { currentUser } = useAuth();
+  const homeRoute = currentUser ? getDefaultRouteForRole(currentUser.role) : "/";
 
   const handleToggle = () => {
     if (window.innerWidth >= 1280) {
@@ -89,7 +93,7 @@ const AppHeader: React.FC = () => {
             {/* Cross Icon */}
           </button>
 
-          <Link to="/dashboard" className="xl:hidden">
+          <Link to={homeRoute} className="xl:hidden">
             <img
               className="dark:hidden"
               src="/images/logo/logo.svg"
@@ -123,7 +127,7 @@ const AppHeader: React.FC = () => {
           </button>
 
           <div className="hidden xl:block">
-            <form>
+            <form onSubmit={(e) => e.preventDefault()}>
               <div className="relative">
                 <span className="pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2">
                   <svg

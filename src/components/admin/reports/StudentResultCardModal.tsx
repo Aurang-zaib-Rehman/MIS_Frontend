@@ -33,6 +33,11 @@ const StudentResultCardModal: React.FC<StudentResultCardModalProps> = ({
     };
   }, []);
 
+  const handleClose = () => {
+    document.body.classList.remove("print-modal-only");
+    onClose();
+  };
+
   const handlePrintCard = () => {
     document.body.classList.add("print-modal-only");
     const cleanup = () => {
@@ -54,7 +59,7 @@ const StudentResultCardModal: React.FC<StudentResultCardModalProps> = ({
   return (
     <Modal
       isOpen={Boolean(student)}
-      onClose={onClose}
+      onClose={handleClose}
       className="max-w-3xl p-6 sm:p-8"
       showCloseButton={false}
     >
@@ -81,7 +86,7 @@ const StudentResultCardModal: React.FC<StudentResultCardModalProps> = ({
             >
               Print Result Card
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            <Button type="button" variant="outline" size="sm" onClick={handleClose}>
               Close
             </Button>
           </div>
@@ -177,7 +182,7 @@ const StudentResultCardModal: React.FC<StudentResultCardModalProps> = ({
           <div className="rounded-xl border border-gray-200 p-3 dark:border-gray-800">
             <p className="text-xs text-gray-500 dark:text-gray-400">Percentage</p>
             <p className="mt-1 text-base font-semibold text-gray-900 dark:text-white/90">
-              {student.percentage}%
+              {student.percentage !== null ? `${student.percentage}%` : "-"}
             </p>
           </div>
           <div className="rounded-xl border border-gray-200 p-3 dark:border-gray-800">

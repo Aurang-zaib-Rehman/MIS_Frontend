@@ -138,6 +138,7 @@ const TeacherJudgingPage: React.FC = () => {
       </div>
 
       <JudgingSheetModal
+        key={activeCompId ?? "closed"}
         competitionId={activeCompId}
         onClose={handleCloseModal}
         onSaved={(msg) => {

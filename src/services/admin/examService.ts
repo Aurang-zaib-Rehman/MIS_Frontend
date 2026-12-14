@@ -3,14 +3,17 @@ import type { ApiResponse } from "./academicTypes";
 import type { PaginationMeta } from "./communicationService";
 import type {
   AddExamSubjectPayload,
+  CorrectMarkResult,
   CreateExamPayload,
   ExamDetail,
   ExamRecord,
   ExamResultsOverview,
   ExamStatus,
+  ExamSummary,
   ListExamsParams,
   PaginatedExamsResponse,
   PaperResultsSheet,
+  PaperStatusMoveResult,
   UpdateExamPayload,
   UpdateExamSubjectPayload,
 } from "./examTypes";
@@ -51,17 +54,17 @@ export async function getExam(id: number): Promise<ExamDetail> {
 }
 
 export async function createExam(payload: CreateExamPayload) {
-  const res = await apiClient.post<ApiResponse<ExamDetail>>("/api/exams", payload);
+  const res = await apiClient.post<ApiResponse<ExamSummary>>("/api/exams", payload);
   return { data: res.data, message: res.message ?? "Exam created." };
 }
 
 export async function updateExam(id: number, payload: UpdateExamPayload) {
-  const res = await apiClient.put<ApiResponse<ExamDetail>>(`/api/exams/${id}`, payload);
+  const res = await apiClient.put<ApiResponse<ExamSummary>>(`/api/exams/${id}`, payload);
   return { data: res.data, message: res.message ?? "Exam updated." };
 }
 
 export async function advanceExamStatus(id: number, status: Extract<ExamStatus, "Ongoing" | "Completed">) {
-  const res = await apiClient.patch<ApiResponse<ExamDetail>>(`/api/exams/${id}/status`, { status });
+  const res = await apiClient.patch<ApiResponse<ExamSummary>>(`/api/exams/${id}/status`, { status });
   return { data: res.data, message: res.message ?? `Exam moved to ${status}.` };
 }
 
@@ -110,7 +113,7 @@ export async function getPaperResults(
 }
 
 export async function verifyPaperResults(examId: number, courseId: number) {
-  const res = await apiClient.post<ApiResponse<{ verifiedCount: number }>>(
+  const res = await apiClient.post<ApiResponse<PaperStatusMoveResult>>(
     `/api/results/exams/${examId}/subjects/${courseId}/verify`,
   );
   return {
@@ -124,7 +127,7 @@ export async function sendBackPaperResults(
   courseId: number,
   reason: string,
 ) {
-  const res = await apiClient.post<ApiResponse<{ returnedCount: number; reason: string }>>(
+  const res = await apiClient.post<ApiResponse<PaperStatusMoveResult>>(
     `/api/results/exams/${examId}/subjects/${courseId}/send-back`,
     { reason },
   );
@@ -135,7 +138,7 @@ export async function sendBackPaperResults(
 }
 
 export async function publishPaperResults(examId: number, courseId: number) {
-  const res = await apiClient.post<ApiResponse<{ publishedCount: number }>>(
+  const res = await apiClient.post<ApiResponse<PaperStatusMoveResult>>(
     `/api/results/exams/${examId}/subjects/${courseId}/publish`,
   );
   return {
@@ -150,7 +153,7 @@ export async function correctPublishedMark(
   studentId: number,
   payload: { marksObtained: number; reason: string },
 ) {
-  const res = await apiClient.patch<ApiResponse<{ studentId: number; marksObtained: number; grade: string }>>(
+  const res = await apiClient.patch<ApiResponse<CorrectMarkResult>>(
     `/api/results/exams/${examId}/subjects/${courseId}/students/${studentId}/correct`,
     payload,
   );

@@ -25,6 +25,7 @@ import StaffRowActions from "@/components/admin/staff/StaffRowActions";
 import { GroupIcon, PlusIcon } from "@/icons";
 import {
   STAFF_STATUSES,
+  formatCurrency,
   formatDisplayDate,
   getApiErrorMessage,
   listStaff,
@@ -160,7 +161,7 @@ const StaffManagementPage: React.FC = () => {
       header: "Salary / Hired",
       render: (s) => (
         <div className="text-xs">
-          <div className="font-medium text-gray-800 dark:text-white/90">PKR {s.basicSalary.toLocaleString()}</div>
+          <div className="font-medium text-gray-800 dark:text-white/90">{formatCurrency(s.basicSalary)}</div>
           <div className="text-gray-500 dark:text-gray-400">{formatDisplayDate(s.hireDate)}</div>
         </div>
       ),

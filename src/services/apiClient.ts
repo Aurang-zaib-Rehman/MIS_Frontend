@@ -377,8 +377,11 @@ async function request<T>(
       }
     }
 
-    // Purge auth storage and notify AuthContext on 401; preserve valid session on 403.
-    if (response.status === 401 && !skipAuth) {
+    // Purge auth storage and notify AuthContext on 401 (except credential-verification
+    // endpoints like /auth/change-password where 401 means wrong current password).
+    const isCredentialCheck =
+      endpoint.includes("/auth/change-password") || endpoint.includes("/auth/login");
+    if (response.status === 401 && !skipAuth && !isCredentialCheck) {
       clearAuthStorage();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));

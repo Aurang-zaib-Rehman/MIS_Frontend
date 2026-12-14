@@ -25,6 +25,11 @@ const DonationReceiptModal: React.FC<DonationReceiptModalProps> = ({
 
   if (!donation) return null;
 
+  const handleClose = () => {
+    document.body.classList.remove("print-modal-only");
+    onClose();
+  };
+
   const handlePrint = () => {
     document.body.classList.add("print-modal-only");
     window.addEventListener(
@@ -38,7 +43,7 @@ const DonationReceiptModal: React.FC<DonationReceiptModalProps> = ({
   return (
     <Modal
       isOpen={Boolean(donation)}
-      onClose={onClose}
+      onClose={handleClose}
       className="max-w-xl p-6 sm:p-8"
       showCloseButton={false}
     >
@@ -64,7 +69,7 @@ const DonationReceiptModal: React.FC<DonationReceiptModalProps> = ({
             >
               Print Receipt
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            <Button type="button" variant="outline" size="sm" onClick={handleClose}>
               Close
             </Button>
           </div>

@@ -204,7 +204,11 @@ const PayrollListTab: React.FC<PayrollListTabProps> = ({ staffList }) => {
         }}
       />
 
-      <SalarySlipModal payrollId={slipPayrollId} onClose={() => setSlipPayrollId(null)} />
+      <SalarySlipModal
+        key={slipPayrollId ?? "closed"}
+        payrollId={slipPayrollId}
+        onClose={() => setSlipPayrollId(null)}
+      />
     </>
   );
 };

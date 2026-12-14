@@ -53,6 +53,11 @@ const SalarySlipModal: React.FC<SalarySlipModalProps> = ({ payrollId, onClose })
     };
   }, [payrollId]);
 
+  const handleClose = () => {
+    document.body.classList.remove("print-modal-only");
+    onClose();
+  };
+
   const handlePrint = () => {
     document.body.classList.add("print-modal-only");
     window.addEventListener(
@@ -66,7 +71,7 @@ const SalarySlipModal: React.FC<SalarySlipModalProps> = ({ payrollId, onClose })
   return (
     <Modal
       isOpen={Boolean(payrollId)}
-      onClose={onClose}
+      onClose={handleClose}
       className="max-w-2xl p-6 sm:p-8"
       showCloseButton={false}
     >
@@ -96,7 +101,7 @@ const SalarySlipModal: React.FC<SalarySlipModalProps> = ({ payrollId, onClose })
             >
               Print Slip
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            <Button type="button" variant="outline" size="sm" onClick={handleClose}>
               Close
             </Button>
           </div>

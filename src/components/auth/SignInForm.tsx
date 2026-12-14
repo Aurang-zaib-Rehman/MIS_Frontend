@@ -7,12 +7,16 @@ import { MotionFadeIn } from "@/components/public/Motion";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/context/AuthContext";
+import {
+  getDefaultRouteForRole,
+  isRouteAuthorizedForRole,
+} from "@/config/permissions";
 import { validateAndSanitizeField } from "@/utils/security";
 
 export default function SignInForm() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentUser, isAuthenticated, login, getRoleDefaultPath } = useAuth();
+  const { currentUser, isAuthenticated, login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,18 +38,14 @@ export default function SignInForm() {
         location.state as { from?: { pathname?: string } } | null
       )?.from?.pathname;
       const destination =
-        requestedPath && requestedPath !== "/signin"
+        requestedPath &&
+        requestedPath !== "/signin" &&
+        isRouteAuthorizedForRole(currentUser.role, requestedPath)
           ? requestedPath
-          : getRoleDefaultPath(currentUser.role);
+          : getDefaultRouteForRole(currentUser.role);
       navigate(destination, { replace: true });
     }
-  }, [
-    isAuthenticated,
-    currentUser,
-    navigate,
-    location.state,
-    getRoleDefaultPath,
-  ]);
+  }, [isAuthenticated, currentUser, navigate, location.state]);
 
   // Form submission connected to POST /api/auth/login ({ email, password })
   const handleSubmit = async (e: React.FormEvent) => {
@@ -104,9 +104,11 @@ export default function SignInForm() {
           location.state as { from?: { pathname?: string } } | null
         )?.from?.pathname;
         const destination =
-          requestedPath && requestedPath !== "/signin"
+          requestedPath &&
+          requestedPath !== "/signin" &&
+          isRouteAuthorizedForRole(response.session.role, requestedPath)
             ? requestedPath
-            : getRoleDefaultPath(response.session.role);
+            : getDefaultRouteForRole(response.session.role);
 
         setTimeout(() => {
           navigate(destination, { replace: true });

@@ -11,8 +11,8 @@ export default function NotFound({ className }: NotFoundProps) {
   return (
     <>
       <PageMeta
-        title="React.js 404 Page | TailAdmin - React.js Admin Dashboard Template"
-        description="This is React.js 404  page for TailAdmin - React.js Tailwind CSS Admin Dashboard Template"
+        title="Page Not Found | Madrassa MIS"
+        description="The requested page could not be found in Madrassa MIS."
       />
       <div
         className={cn(
@@ -52,7 +52,7 @@ export default function NotFound({ className }: NotFoundProps) {
             "absolute inset-s-1/2 bottom-6 -translate-x-1/2 text-center text-sm text-gray-500 rtl:translate-x-1/2 dark:text-gray-400",
           )}
         >
-          &copy; {new Date().getFullYear()} - TailAdmin
+          &copy; {new Date().getFullYear()} Madrasa Uloom-e-Islamia MIS
         </p>
       </div>
     </>

@@ -242,6 +242,7 @@ const CompetitionsPage: React.FC = () => {
       />
 
       <CompetitionDetailModal
+        key={detailCompId ?? "closed"}
         competitionId={detailCompId}
         staffList={staffList}
         students={students}

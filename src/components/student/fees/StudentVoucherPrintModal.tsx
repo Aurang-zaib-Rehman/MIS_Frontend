@@ -38,6 +38,11 @@ const StudentVoucherPrintModal: React.FC<StudentVoucherPrintModalProps> = ({
 
   const relatedPayments = payments.filter((p) => p.voucherNo === voucher.voucherNo);
 
+  const handleClose = () => {
+    document.body.classList.remove("print-modal-only");
+    onClose();
+  };
+
   const handlePrint = () => {
     document.body.classList.add("print-modal-only");
     window.addEventListener(
@@ -51,7 +56,7 @@ const StudentVoucherPrintModal: React.FC<StudentVoucherPrintModalProps> = ({
   return (
     <Modal
       isOpen={Boolean(voucher)}
-      onClose={onClose}
+      onClose={handleClose}
       className="max-w-2xl p-6 sm:p-8"
       showCloseButton={false}
     >
@@ -77,7 +82,7 @@ const StudentVoucherPrintModal: React.FC<StudentVoucherPrintModalProps> = ({
             >
               Print Voucher
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            <Button type="button" variant="outline" size="sm" onClick={handleClose}>
               Close
             </Button>
           </div>

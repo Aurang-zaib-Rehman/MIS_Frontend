@@ -197,6 +197,7 @@ const FeePaymentsHistoryTab: React.FC = () => {
       </ComponentCard>
 
       <VoucherReceiptModal
+        key={receiptVoucherId ?? "closed"}
         voucherId={receiptVoucherId}
         onClose={() => setReceiptVoucherId(null)}
       />

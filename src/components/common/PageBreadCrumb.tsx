@@ -1,10 +1,15 @@
 import { Link } from "react-router";
+import { getDefaultRouteForRole } from "@/config/permissions";
+import { useAuth } from "@/hooks/useAuth";
 
 interface BreadcrumbProps {
   pageTitle: string;
 }
 
 const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
+  const { currentUser } = useAuth();
+  const homeRoute = currentUser ? getDefaultRouteForRole(currentUser.role) : "/";
+
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h2
@@ -18,7 +23,7 @@ const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
           <li>
             <Link
               className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
-              to="/"
+              to={homeRoute}
             >
               Home
               <svg

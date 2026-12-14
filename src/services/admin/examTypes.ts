@@ -121,3 +121,16 @@ export interface PaperResultsSheet {
   };
   results: PaperStudentResult[];
 }
+
+export type ExamSummary = ExamRecord;
+
+export interface PaperStatusMoveResult {
+  count: number;
+  status: ResultStatus;
+}
+
+export interface CorrectMarkResult {
+  studentId: number;
+  from: { marksObtained: number; grade: string | null };
+  to: { marksObtained: number; grade: string | null };
+}

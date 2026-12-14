@@ -206,6 +206,7 @@ const ResultsReviewTab: React.FC<ResultsReviewTabProps> = ({ examsVersion }) => 
       </ComponentCard>
 
       <PaperMarksModal
+        key={selectedExamId && activeCourseId ? `${selectedExamId}-${activeCourseId}` : "closed"}
         examId={selectedExamId ? Number(selectedExamId) : null}
         courseId={activeCourseId}
         onClose={() => setActiveCourseId(null)}

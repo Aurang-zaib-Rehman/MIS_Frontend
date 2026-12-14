@@ -211,6 +211,7 @@ const ExamsListTab: React.FC<ExamsListTabProps> = ({
       />
 
       <ExamSubjectsModal
+        key={subjectsExamId ?? "closed"}
         examId={subjectsExamId}
         staffList={staffList}
         onClose={() => setSubjectsExamId(null)}

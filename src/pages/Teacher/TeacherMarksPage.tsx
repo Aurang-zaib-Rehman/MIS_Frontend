@@ -151,6 +151,7 @@ const TeacherMarksPage: React.FC = () => {
       </div>
 
       <TeacherMarksEntryModal
+        key={selectedPaper ? `${selectedPaper.examId}-${selectedPaper.courseId}` : "closed"}
         paperRef={selectedPaper}
         onClose={handleCloseModal}
         onChanged={(msg) => {

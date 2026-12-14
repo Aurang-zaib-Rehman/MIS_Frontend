@@ -225,6 +225,7 @@ const FeeVouchersTab: React.FC<FeeVouchersTabProps> = ({ darjas }) => {
       />
 
       <VoucherReceiptModal
+        key={receiptVoucherId ?? "closed"}
         voucherId={receiptVoucherId}
         onClose={() => setReceiptVoucherId(null)}
       />

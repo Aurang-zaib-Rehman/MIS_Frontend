@@ -204,6 +204,7 @@ const TeacherAttendancePage: React.FC = () => {
       </div>
 
       <TeacherClassAttendanceModal
+        key={activeClassId ?? "closed"}
         classSessionId={activeClassId}
         onClose={handleCloseModal}
         onSaved={(msg, converted) => {

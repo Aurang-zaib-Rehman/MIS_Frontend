@@ -1,5 +1,6 @@
 import { useSidebar } from "@/context/SidebarContext";
 import { useAuth } from "@/context/AuthContext";
+import { getDefaultRouteForRole } from "@/config/permissions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
@@ -233,6 +234,7 @@ const AppSidebar: React.FC = () => {
     useSidebar();
   const { currentUser } = useAuth();
   const currentRole = currentUser?.role || "ADMIN";
+  const homeRoute = currentUser ? getDefaultRouteForRole(currentUser.role) : "/";
   const { t } = useTranslation();
   const location = useLocation();
 
@@ -487,7 +489,7 @@ const AppSidebar: React.FC = () => {
           !isExpanded && !isHovered ? "xl:justify-center" : "justify-start",
         )}
       >
-        <Link to="/">
+        <Link to={homeRoute}>
           {isExpanded || isHovered || isMobileOpen ? (
             <>
               <img

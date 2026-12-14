@@ -499,17 +499,22 @@ export function sanitizeObjectPayload<T extends Record<string, unknown>>(
       "address",
       "current_address",
       "permanent_address",
+      "currentAddress",
+      "permanentAddress",
       "description",
       "details",
       "remarks",
       "content",
+      "body",
+      "reason",
       "reason_for_leaving",
       "comments",
+      "notes",
       "message",
     ]).map((k) => k.toLowerCase()),
   );
 
-  const maxStringLength = options.maxStringLength ?? 2000;
+  const maxStringLength = options.maxStringLength ?? 5000;
 
   const sanitizeValue = (val: unknown, keyName?: string): unknown => {
     if (val === null || val === undefined) {

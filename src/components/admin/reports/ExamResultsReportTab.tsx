@@ -173,7 +173,11 @@ const ExamResultsReportTab: React.FC = () => {
       {
         key: "percentage",
         header: "%",
-        render: (row) => <span className="text-sm text-gray-700 dark:text-gray-300">{row.percentage}%</span>,
+        render: (row) => (
+          <span className="text-sm text-gray-700 dark:text-gray-300">
+            {row.percentage !== null ? `${row.percentage}%` : "-"}
+          </span>
+        ),
       },
       {
         key: "result",

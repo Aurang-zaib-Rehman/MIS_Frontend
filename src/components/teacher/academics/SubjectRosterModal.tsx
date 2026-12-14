@@ -39,6 +39,11 @@ const SubjectRosterModal: React.FC<SubjectRosterModalProps> = ({ subject, onClos
     };
   }, []);
 
+  const handleClose = () => {
+    document.body.classList.remove("print-modal-only");
+    onClose();
+  };
+
   const handlePrint = () => {
     document.body.classList.add("print-modal-only");
     window.addEventListener(
@@ -51,12 +56,14 @@ const SubjectRosterModal: React.FC<SubjectRosterModalProps> = ({ subject, onClos
 
   if (!subject) return null;
 
-  const metadata: ReportMetadataItem[] = data
+  const activeData = !loading && !error ? data : null;
+
+  const metadata: ReportMetadataItem[] = activeData
     ? [
-        { label: "Session", value: data.session.name },
-        { label: "Darja", value: data.darja.name },
-        { label: "Subject", value: data.subject.title },
-        { label: "Students", value: String(data.data.length) },
+        { label: "Session", value: activeData.session.name },
+        { label: "Darja", value: activeData.darja.name },
+        { label: "Subject", value: activeData.subject.title },
+        { label: "Students", value: String(activeData.data.length) },
       ]
     : [];
 
@@ -114,11 +121,11 @@ const SubjectRosterModal: React.FC<SubjectRosterModalProps> = ({ subject, onClos
   return (
     <Modal
       isOpen={Boolean(subject)}
-      onClose={onClose}
+      onClose={handleClose}
       className="max-w-4xl p-6 sm:p-8"
       showCloseButton={false}
     >
-      <div className="printable-modal-sheet max-h-[85vh] overflow-y-auto">
+      <div className="printable-modal-sheet max-h-[85vh] overflow-y-auto print:max-h-none print:overflow-visible">
         <ApiErrorAlert error={error} title="Unable to load roster" onRetry={reload} />
 
         <PrintableReportLayout
@@ -133,11 +140,11 @@ const SubjectRosterModal: React.FC<SubjectRosterModalProps> = ({ subject, onClos
                 size="sm"
                 startIcon={<DocsIcon className="h-4 w-4" />}
                 onClick={handlePrint}
-                disabled={loading || !data}
+                disabled={!activeData}
               >
                 Print Roster
               </Button>
-              <Button type="button" variant="outline" size="sm" onClick={onClose}>
+              <Button type="button" variant="outline" size="sm" onClick={handleClose}>
                 Close
               </Button>
             </>
@@ -146,7 +153,7 @@ const SubjectRosterModal: React.FC<SubjectRosterModalProps> = ({ subject, onClos
           <div className="mt-4">
             <AdminDataTable
               columns={columns}
-              rows={data?.data ?? []}
+              rows={activeData?.data ?? []}
               rowKey={(row) => row.studentId}
               isLoading={loading}
               loadingText="Loading student roster..."

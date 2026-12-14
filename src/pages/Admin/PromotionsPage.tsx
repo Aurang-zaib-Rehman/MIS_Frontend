@@ -64,11 +64,17 @@ const PromotionsPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!darjaId) return;
     let active = true;
     const loadCandidates = async () => {
       await Promise.resolve();
       if (!active) return;
+      if (!darjaId) {
+        setCandidatesData(null);
+        setDecisions({});
+        setErrorMsg(null);
+        setIsLoading(false);
+        return;
+      }
       setIsLoading(true);
       setErrorMsg(null);
       try {
@@ -80,7 +86,11 @@ const PromotionsPage: React.FC = () => {
         setCandidatesData(res);
         setDecisions({});
       } catch (err: unknown) {
-        if (active) setErrorMsg(getApiErrorMessage(err, "Failed to load promotion candidates."));
+        if (active) {
+          setCandidatesData(null);
+          setDecisions({});
+          setErrorMsg(getApiErrorMessage(err, "Failed to load promotion candidates."));
+        }
       } finally {
         if (active) setIsLoading(false);
       }

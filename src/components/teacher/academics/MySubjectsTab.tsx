@@ -92,7 +92,11 @@ const MySubjectsTab: React.FC = () => {
         </ComponentCard>
       </div>
 
-      <SubjectRosterModal subject={rosterSubject} onClose={() => setRosterSubject(null)} />
+      <SubjectRosterModal
+        key={rosterSubject?.subject.id ?? "closed"}
+        subject={rosterSubject}
+        onClose={() => setRosterSubject(null)}
+      />
     </>
   );
 };

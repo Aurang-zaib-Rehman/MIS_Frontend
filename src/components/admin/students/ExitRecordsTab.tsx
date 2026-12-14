@@ -14,6 +14,7 @@ import {
 import { DocsIcon } from "@/icons";
 import {
   ALL_EXIT_TYPES,
+  formatCurrency,
   formatDisplayDate,
   getApiErrorMessage,
   listExitRecords,
@@ -120,8 +121,8 @@ const ExitRecordsTab: React.FC<ExitRecordsTabProps> = ({ refreshSignal }) => {
       header: "Dues",
       align: "end",
       render: (r) =>
-        r.outstandingFees > 0 ? (
-          <Badge size="sm" color="error">PKR {r.outstandingFees.toLocaleString()}</Badge>
+        (r.outstandingFees ?? 0) > 0 ? (
+          <Badge size="sm" color="error">{formatCurrency(r.outstandingFees)}</Badge>
         ) : (
           <Badge size="sm" color="success">Cleared</Badge>
         ),

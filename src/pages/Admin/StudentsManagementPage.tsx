@@ -24,6 +24,7 @@ import ExitRecordsTab from "@/components/admin/students/ExitRecordsTab";
 import { GroupIcon, PencilIcon, PlusIcon } from "@/icons";
 import {
   STUDENT_STATUSES,
+  formatCurrency,
   formatDisplayDate,
   getApiErrorMessage,
   listDarjas,
@@ -147,7 +148,7 @@ const StudentsManagementPage: React.FC = () => {
       render: (s) => (
         <div className="text-xs">
           <div className="font-medium text-gray-800 dark:text-white/90">{s.department.name}</div>
-          <div className="text-gray-500 dark:text-gray-400">PKR {s.monthlyFee.toLocaleString()}/mo</div>
+          <div className="text-gray-500 dark:text-gray-400">{formatCurrency(s.monthlyFee)}/mo</div>
         </div>
       ),
     },

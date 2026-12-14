@@ -121,9 +121,11 @@ const TeacherMarksEntryModal: React.FC<TeacherMarksEntryModalProps> = ({
       return setFormError(error);
     }
     setIsSubmitting(true);
+    let savedDraftBeforeSubmit = false;
     try {
       if (records.length > 0) {
         await saveDraftMarks(paperRef.examId, paperRef.courseId, records);
+        savedDraftBeforeSubmit = true;
       }
       const res = await submitFinalMarks(paperRef.examId, paperRef.courseId);
       setConfirmSubmit(false);
@@ -131,6 +133,15 @@ const TeacherMarksEntryModal: React.FC<TeacherMarksEntryModalProps> = ({
       onChanged(res.message);
     } catch (err: unknown) {
       setConfirmSubmit(false);
+      if (savedDraftBeforeSubmit) {
+        try {
+          const refreshed = await getPaperMarksSheet(paperRef.examId, paperRef.courseId);
+          setSheet(refreshed);
+          setDraft(buildDraftMap(refreshed.students));
+        } catch {
+          // Keep current view if secondary reload fails
+        }
+      }
       setFormError(getApiErrorMessage(err, "Failed to submit final marks."));
     } finally {
       setIsSubmitting(false);

@@ -49,7 +49,7 @@ export interface ExamResultsReportRow {
   subjects: ExamResultSubjectMark[];
   totalObtained: number;
   totalMarks: number;
-  percentage: number;
+  percentage: number | null;
   complete: boolean;
   result: "Pass" | "Fail" | "Incomplete";
   position: number | null;

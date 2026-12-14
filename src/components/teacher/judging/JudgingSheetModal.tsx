@@ -104,6 +104,11 @@ const JudgingSheetModal: React.FC<JudgingSheetModalProps> = ({
     setFormError(null);
     setSavedNotice(null);
 
+    if (sheet.criteria.length === 0) {
+      setFormError("No evaluation criteria are configured for this competition.");
+      return;
+    }
+
     const payloadMarks: Array<{ criteriaId: number; marksGiven: number; comments?: string }> = [];
     for (const c of sheet.criteria) {
       const entry = scores[c.id];
@@ -178,6 +183,11 @@ const JudgingSheetModal: React.FC<JudgingSheetModalProps> = ({
           <EmptyState
             title="No participants enrolled"
             description="No active participants are registered in this competition."
+          />
+        ) : sheet && sheet.criteria.length === 0 ? (
+          <EmptyState
+            title="No evaluation criteria configured"
+            description="Ask administration to add judging criteria before entering scores."
           />
         ) : (
           sheet && (
