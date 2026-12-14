@@ -119,16 +119,25 @@ export const ROUTE_ROLE_ACCESS: Record<string, Role[]> = {
   "/student/fees": ["STUDENT", "ADMIN"],
   "/student/attendance": ["STUDENT", "ADMIN"],
 
-  // Teacher Portal Modules
-  "/teacher/dashboard": ["TEACHER", "ADMIN"],
-  "/teacher/attendance": ["TEACHER", "ADMIN"],
-  "/teacher/results": ["TEACHER", "ADMIN"],
+  // Teacher Portal Modules (TEACHER only)
+  "/teacher/dashboard": ["TEACHER"],
+  "/teacher/academics": ["TEACHER"],
+  "/teacher/attendance": ["TEACHER"],
+  "/teacher/marks": ["TEACHER"],
+  "/teacher/judging": ["TEACHER"],
+  "/teacher/hr": ["TEACHER"],
+  "/teacher/profile": ["TEACHER"],
+  "/teacher/announcements": ["TEACHER"],
 
   // Shared Academic & User Routes
   "/calendar": ["ADMIN", "TEACHER", "STUDENT"], // Academic calendar (Admin manages; Teacher/Student view-only)
   "/profile": ["ADMIN", "TEACHER", "STUDENT"], // Personal user profile & academic credentials
   "/change-password": ["ADMIN", "TEACHER", "STUDENT"], // Mandatory or voluntary password change
 };
+
+export function getDefaultRouteForRole(role: Role): string {
+  return ROLE_DEFAULT_REDIRECTS[role] ?? "/signin";
+}
 
 /**
  * Checks whether a given role holds a specific permission

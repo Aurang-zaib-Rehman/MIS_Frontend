@@ -47,12 +47,22 @@ const StudentProfilePage = lazy(() => import("./pages/Student/StudentProfilePage
 const StudentResults = lazy(() => import("./pages/Student/StudentResults"));
 const StudentFeeRecord = lazy(() => import("./pages/Student/StudentFeeRecord"));
 const StudentAttendance = lazy(() => import("./pages/Student/StudentAttendance"));
-const TeacherDashboard = lazy(() => import("./pages/Teacher/TeacherDashboard"));
+const TeacherDashboardPage = lazy(() => import("./pages/Teacher/TeacherDashboardPage"));
+const TeacherAcademicsPage = lazy(() => import("./pages/Teacher/TeacherAcademicsPage"));
 const TeacherAttendancePage = lazy(() => import("./pages/Teacher/TeacherAttendancePage"));
-const TeacherResultsPage = lazy(() => import("./pages/Teacher/TeacherResultsPage"));
+const TeacherMarksPage = lazy(() => import("./pages/Teacher/TeacherMarksPage"));
+const TeacherJudgingPage = lazy(() => import("./pages/Teacher/TeacherJudgingPage"));
+const TeacherHrPage = lazy(() => import("./pages/Teacher/TeacherHrPage"));
+const TeacherProfileNoticesPage = lazy(
+  () => import("./pages/Teacher/TeacherProfileNoticesPage"),
+);
 
 function AdminRoute({ element }: { element: React.ReactNode }) {
   return <ProtectedRoute requiredRoles={["ADMIN"]}>{element}</ProtectedRoute>;
+}
+
+function TeacherRoute({ element }: { element: React.ReactNode }) {
+  return <ProtectedRoute requiredRoles={["TEACHER"]}>{element}</ProtectedRoute>;
 }
 
 export default function App() {
@@ -107,10 +117,15 @@ export default function App() {
             <Route path="/student/fees" element={<StudentFeeRecord />} />
             <Route path="/student/attendance" element={<StudentAttendance />} />
 
-            {/* Teacher Portal Routes */}
-            <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
-            <Route path="/teacher/attendance" element={<TeacherAttendancePage />} />
-            <Route path="/teacher/results" element={<TeacherResultsPage />} />
+            {/* Teacher Portal Routes (TEACHER only) */}
+            <Route path="/teacher/dashboard" element={<TeacherRoute element={<TeacherDashboardPage />} />} />
+            <Route path="/teacher/academics" element={<TeacherRoute element={<TeacherAcademicsPage />} />} />
+            <Route path="/teacher/attendance" element={<TeacherRoute element={<TeacherAttendancePage />} />} />
+            <Route path="/teacher/marks" element={<TeacherRoute element={<TeacherMarksPage />} />} />
+            <Route path="/teacher/judging" element={<TeacherRoute element={<TeacherJudgingPage />} />} />
+            <Route path="/teacher/hr" element={<TeacherRoute element={<TeacherHrPage />} />} />
+            <Route path="/teacher/profile" element={<TeacherRoute element={<TeacherProfileNoticesPage />} />} />
+            <Route path="/teacher/announcements" element={<TeacherRoute element={<TeacherProfileNoticesPage />} />} />
 
             {/* Shared Routes */}
             <Route path="/profile" element={<UserProfiles />} />

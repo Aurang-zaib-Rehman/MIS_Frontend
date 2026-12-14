@@ -179,26 +179,42 @@ const teacherNavItems: NavItem[] = [
   {
     icon: <GridIcon fontSize={24} />,
     name: "Dashboard",
-    key: "teacherDashboard",
     path: "/teacher/dashboard",
   },
   {
+    icon: <FolderIcon fontSize={24} />,
+    name: "My Subjects & Timetable",
+    path: "/teacher/academics",
+  },
+  {
     icon: <CheckLineIcon fontSize={24} />,
-    name: "Attendance",
-    key: "teacherAttendance",
+    name: "Class Attendance",
     path: "/teacher/attendance",
   },
   {
-    icon: <TaskIcon fontSize={24} />,
-    name: "Results",
-    key: "teacherResults",
-    path: "/teacher/results",
+    icon: <DocsIcon fontSize={24} />,
+    name: "Exam Marks",
+    path: "/teacher/marks",
+  },
+  {
+    icon: <ShootingStarIcon fontSize={24} />,
+    name: "Competition Judging",
+    path: "/teacher/judging",
+  },
+  {
+    icon: <UserMoneyIcon fontSize={24} />,
+    name: "My Attendance & Salary",
+    path: "/teacher/hr",
   },
   {
     icon: <UserCircleIcon fontSize={24} />,
-    name: "Profile",
-    key: "teacherProfile",
-    path: "/profile",
+    name: "Profile & Notices",
+    path: "/teacher/profile",
+  },
+  {
+    icon: <CalenderIcon fontSize={24} />,
+    name: "Academic Calendar",
+    path: "/calendar",
   },
 ];
 
@@ -240,7 +256,9 @@ const AppSidebar: React.FC = () => {
 
   // const isActive = (path: string) => location.pathname === path;
   const isActive = useCallback(
-    (path: string) => location.pathname === path,
+    (path: string) =>
+      location.pathname === path ||
+      (path === "/teacher/profile" && location.pathname === "/teacher/announcements"),
     [location.pathname],
   );
 
@@ -502,7 +520,7 @@ const AppSidebar: React.FC = () => {
                   currentRole === "STUDENT"
                     ? "Student Portal"
                     : currentRole === "TEACHER"
-                    ? "Faculty Portal"
+                    ? "Teacher Portal"
                     : "Madrassa Administration"
                 ) : (
                   <HorizontaLDots className="size-6" />
