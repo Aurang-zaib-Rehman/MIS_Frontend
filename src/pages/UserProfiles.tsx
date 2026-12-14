@@ -5,7 +5,7 @@ import DangerZone from "@/components/UserProfile/DangerZone";
 import Security from "@/components/UserProfile/Security";
 import UserAddressCard from "@/components/UserProfile/UserAddressCard";
 import UserMetaCard from "@/components/UserProfile/UserMetaCard";
-import StudentProfilePage from "./Student/StudentProfilePage";
+import StudentProfileNoticesPage from "./Student/StudentProfileNoticesPage";
 import TeacherIdCard from "@/components/teacher/TeacherIdCard";
 import TeacherOwnAttendanceCard from "@/components/teacher/TeacherOwnAttendanceCard";
 import TeacherSalaryCard from "@/components/teacher/TeacherSalaryCard";
@@ -24,7 +24,7 @@ export default function UserProfiles() {
 
   // Dedicated Student Profile Experience
   if (isStudent) {
-    return <StudentProfilePage />;
+    return <StudentProfileNoticesPage />;
   }
 
   return (

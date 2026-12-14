@@ -86,7 +86,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 export const ROLE_DEFAULT_REDIRECTS: Record<Role, string> = {
   ADMIN: "/dashboard",
   TEACHER: "/teacher/dashboard",
-  STUDENT: "/student/profile",
+  STUDENT: "/student/dashboard",
 };
 
 /**
@@ -112,12 +112,15 @@ export const ROUTE_ROLE_ACCESS: Record<string, Role[]> = {
   "/admin/finance": ["ADMIN"],
   "/admin/competitions": ["ADMIN"],
 
-  // Student Portal Modules
-  "/student/profile": ["STUDENT", "ADMIN"],
-  "/student/dashboard": ["STUDENT", "ADMIN"],
-  "/student/results": ["STUDENT", "ADMIN"],
-  "/student/fees": ["STUDENT", "ADMIN"],
-  "/student/attendance": ["STUDENT", "ADMIN"],
+  // Student Portal Modules (STUDENT only)
+  "/student/dashboard": ["STUDENT"],
+  "/student/academics": ["STUDENT"],
+  "/student/attendance": ["STUDENT"],
+  "/student/results": ["STUDENT"],
+  "/student/fees": ["STUDENT"],
+  "/student/competitions": ["STUDENT"],
+  "/student/profile": ["STUDENT"],
+  "/student/announcements": ["STUDENT"],
 
   // Teacher Portal Modules (TEACHER only)
   "/teacher/dashboard": ["TEACHER"],

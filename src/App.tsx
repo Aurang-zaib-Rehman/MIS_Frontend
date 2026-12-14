@@ -42,11 +42,15 @@ const Calendar = lazy(() => import("./pages/Calendar"));
 const UserProfiles = lazy(() => import("./pages/UserProfiles"));
 
 // Lazy-loaded Student & Teacher Portal Pages
-const StudentDashboard = lazy(() => import("./pages/Student/StudentDashboard"));
-const StudentProfilePage = lazy(() => import("./pages/Student/StudentProfilePage"));
-const StudentResults = lazy(() => import("./pages/Student/StudentResults"));
-const StudentFeeRecord = lazy(() => import("./pages/Student/StudentFeeRecord"));
-const StudentAttendance = lazy(() => import("./pages/Student/StudentAttendance"));
+const StudentDashboardPage = lazy(() => import("./pages/Student/StudentDashboardPage"));
+const StudentAcademicsPage = lazy(() => import("./pages/Student/StudentAcademicsPage"));
+const StudentAttendancePage = lazy(() => import("./pages/Student/StudentAttendancePage"));
+const StudentResultsPage = lazy(() => import("./pages/Student/StudentResultsPage"));
+const StudentFeesPage = lazy(() => import("./pages/Student/StudentFeesPage"));
+const StudentCompetitionsPage = lazy(() => import("./pages/Student/StudentCompetitionsPage"));
+const StudentProfileNoticesPage = lazy(
+  () => import("./pages/Student/StudentProfileNoticesPage"),
+);
 const TeacherDashboardPage = lazy(() => import("./pages/Teacher/TeacherDashboardPage"));
 const TeacherAcademicsPage = lazy(() => import("./pages/Teacher/TeacherAcademicsPage"));
 const TeacherAttendancePage = lazy(() => import("./pages/Teacher/TeacherAttendancePage"));
@@ -63,6 +67,10 @@ function AdminRoute({ element }: { element: React.ReactNode }) {
 
 function TeacherRoute({ element }: { element: React.ReactNode }) {
   return <ProtectedRoute requiredRoles={["TEACHER"]}>{element}</ProtectedRoute>;
+}
+
+function StudentRoute({ element }: { element: React.ReactNode }) {
+  return <ProtectedRoute requiredRoles={["STUDENT"]}>{element}</ProtectedRoute>;
 }
 
 export default function App() {
@@ -110,12 +118,15 @@ export default function App() {
             <Route path="/admin/finance" element={<AdminRoute element={<FinanceManagementPage />} />} />
             <Route path="/admin/competitions" element={<AdminRoute element={<CompetitionsPage />} />} />
 
-            {/* Student Portal Routes */}
-            <Route path="/student/profile" element={<StudentProfilePage />} />
-            <Route path="/student/dashboard" element={<StudentDashboard />} />
-            <Route path="/student/results" element={<StudentResults />} />
-            <Route path="/student/fees" element={<StudentFeeRecord />} />
-            <Route path="/student/attendance" element={<StudentAttendance />} />
+            {/* Student Portal Routes (STUDENT only) */}
+            <Route path="/student/dashboard" element={<StudentRoute element={<StudentDashboardPage />} />} />
+            <Route path="/student/academics" element={<StudentRoute element={<StudentAcademicsPage />} />} />
+            <Route path="/student/attendance" element={<StudentRoute element={<StudentAttendancePage />} />} />
+            <Route path="/student/results" element={<StudentRoute element={<StudentResultsPage />} />} />
+            <Route path="/student/fees" element={<StudentRoute element={<StudentFeesPage />} />} />
+            <Route path="/student/competitions" element={<StudentRoute element={<StudentCompetitionsPage />} />} />
+            <Route path="/student/profile" element={<StudentRoute element={<StudentProfileNoticesPage />} />} />
+            <Route path="/student/announcements" element={<StudentRoute element={<StudentProfileNoticesPage />} />} />
 
             {/* Teacher Portal Routes (TEACHER only) */}
             <Route path="/teacher/dashboard" element={<TeacherRoute element={<TeacherDashboardPage />} />} />

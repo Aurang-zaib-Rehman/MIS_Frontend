@@ -145,32 +145,42 @@ const studentNavItems: NavItem[] = [
   {
     icon: <GridIcon fontSize={24} />,
     name: "Dashboard",
-    key: "studentDashboard",
     path: "/student/dashboard",
   },
   {
-    icon: <TaskIcon fontSize={24} />,
-    name: "Result",
-    key: "studentResults",
+    icon: <FolderIcon fontSize={24} />,
+    name: "My Subjects & Timetable",
+    path: "/student/academics",
+  },
+  {
+    icon: <CheckLineIcon fontSize={24} />,
+    name: "My Attendance",
+    path: "/student/attendance",
+  },
+  {
+    icon: <DocsIcon fontSize={24} />,
+    name: "Exam Results",
     path: "/student/results",
   },
   {
     icon: <DollarLineIcon fontSize={24} />,
-    name: "Fees",
-    key: "studentFees",
+    name: "Fee Vouchers & Receipts",
     path: "/student/fees",
   },
   {
-    icon: <CheckLineIcon fontSize={24} />,
-    name: "Attendance",
-    key: "studentAttendance",
-    path: "/student/attendance",
+    icon: <ShootingStarIcon fontSize={24} />,
+    name: "Competitions",
+    path: "/student/competitions",
   },
   {
     icon: <UserCircleIcon fontSize={24} />,
-    name: "Profile",
-    key: "studentProfile",
+    name: "Profile & Notices",
     path: "/student/profile",
+  },
+  {
+    icon: <CalenderIcon fontSize={24} />,
+    name: "Academic Calendar",
+    path: "/calendar",
   },
 ];
 
@@ -258,7 +268,8 @@ const AppSidebar: React.FC = () => {
   const isActive = useCallback(
     (path: string) =>
       location.pathname === path ||
-      (path === "/teacher/profile" && location.pathname === "/teacher/announcements"),
+      (path === "/teacher/profile" && location.pathname === "/teacher/announcements") ||
+      (path === "/student/profile" && location.pathname === "/student/announcements"),
     [location.pathname],
   );
 
