@@ -27,7 +27,7 @@ const StudentAccountExitTab: React.FC<StudentAccountExitTabProps> = ({
   onShowCredentials,
 }) => {
   const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,21 +44,21 @@ const StudentAccountExitTab: React.FC<StudentAccountExitTabProps> = ({
     });
     if (!emailCheck.valid) return setError(emailCheck.error ?? "Invalid email.");
 
-    let cleanUsername: string | undefined;
-    if (username.trim()) {
-      const uCheck = validateAndSanitizeField(username, {
-        preset: "username",
-        label: "Username",
-      });
-      if (!uCheck.valid) return setError(uCheck.error ?? "Invalid username.");
-      cleanUsername = String(uCheck.sanitized);
-    }
+    const pwCheck = validateAndSanitizeField(password, {
+      preset: "password",
+      required: true,
+      pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,128}$/,
+      patternMessage:
+        "Login Password must be at least 8 characters with uppercase, lowercase, and a number.",
+      label: "Login Password",
+    });
+    if (!pwCheck.valid) return setError(pwCheck.error ?? "Invalid password.");
 
     setBusy(true);
     try {
       const res = await createStudentAccount(student.id, {
         email: String(emailCheck.sanitized).toLowerCase(),
-        username: cleanUsername,
+        password: String(pwCheck.sanitized),
       });
       if (res.account.tempPassword) {
         onShowCredentials({
@@ -153,7 +153,7 @@ const StudentAccountExitTab: React.FC<StudentAccountExitTabProps> = ({
           <form onSubmit={handleCreateAccount} noValidate className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <SecureInput label="Login Email" preset="email" required value={email} onValueChange={setEmail} placeholder="student@madrassa.edu.pk" disabled={busy} />
-              <SecureInput label="Username (Optional)" preset="username" value={username} onValueChange={setUsername} placeholder={student.admissionNo.toLowerCase()} disabled={busy} />
+              <SecureInput label="Login Password" preset="password" required value={password} onValueChange={setPassword} hint="Min 8 chars with uppercase, lowercase, and a number" placeholder="Enter initial password" disabled={busy} />
             </div>
             <div className="flex justify-end">
               <Button type="submit" size="sm" disabled={busy} startIcon={<UserCircleIcon className="size-4" />}>

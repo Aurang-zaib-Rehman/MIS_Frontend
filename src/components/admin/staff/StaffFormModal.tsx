@@ -44,7 +44,7 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
     address: editingStaff?.address ?? "",
     createAccount: true,
     email: "",
-    username: "",
+    password: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -146,7 +146,7 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
               {form.createAccount && (
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <SecureInput label="Login Email" preset="email" required value={form.email} onValueChange={(v) => setField("email", v)} error={errors.email} placeholder="teacher@madrassa.edu.pk" disabled={isSubmitting} />
-                  <SecureInput label="Username (Optional)" preset="username" value={form.username} onValueChange={(v) => setField("username", v)} error={errors.username} placeholder="Auto-generated if blank" disabled={isSubmitting} />
+                  <SecureInput label="Login Password" preset="password" required value={form.password} onValueChange={(v) => setField("password", v)} error={errors.password} hint="Min 8 chars with uppercase, lowercase, and a number" placeholder="Enter initial password" disabled={isSubmitting} />
                 </div>
               )}
             </div>

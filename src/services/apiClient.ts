@@ -86,6 +86,7 @@ export interface CachedAuthUser {
   studentId?: number | null;
   mustChangePassword?: boolean;
   lastLoginAt?: string | null;
+  profilePicture?: string | null;
 }
 
 export function getStoredUser(): CachedAuthUser | null {

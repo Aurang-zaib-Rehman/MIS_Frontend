@@ -85,6 +85,7 @@ export interface AuthSession {
   studentId?: number | null;
   mustChangePassword?: boolean;
   lastLoginAt?: string | null;
+  profilePicture?: string | null;
   avatar: string;
   loginTimestamp: number;
   token?: string;
@@ -120,6 +121,7 @@ export interface BackendUser {
   email: string;
   role: string;
   fullName?: string | null;
+  profilePicture?: string | null;
   staffId?: number | null;
   studentId?: number | null;
   mustChangePassword?: boolean;
@@ -158,6 +160,9 @@ export interface AuthContextType {
   changePassword: (
     currentPassword: string,
     newPassword: string,
+  ) => Promise<{ success: boolean; message?: string; error?: string }>;
+  updateProfilePicture: (
+    profilePicture: string | null,
   ) => Promise<{ success: boolean; message?: string; error?: string }>;
   refreshSession: () => Promise<AuthSession | null>;
   logout: () => Promise<void>;

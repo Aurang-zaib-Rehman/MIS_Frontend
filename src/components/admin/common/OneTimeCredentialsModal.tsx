@@ -31,9 +31,8 @@ const OneTimeCredentialsModal: React.FC<OneTimeCredentialsModalProps> = ({
       "Madrassa MIS Login Credentials",
       credentials.fullName ? `Name: ${credentials.fullName}` : null,
       `Role: ${credentials.role}`,
-      credentials.email ? `Email: ${credentials.email}` : null,
-      `Username: ${credentials.username}`,
-      `Temporary Password: ${credentials.tempPassword}`,
+      credentials.email ? `Login Email: ${credentials.email}` : null,
+      `Password: ${credentials.tempPassword}`,
     ].filter(Boolean);
 
     try {
@@ -81,7 +80,7 @@ const OneTimeCredentialsModal: React.FC<OneTimeCredentialsModalProps> = ({
           />
 
           <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-800/50">
-            {credentials.email && (
+            {credentials.email ? (
               <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-2.5 dark:border-gray-700">
                 <span className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
                   Login Email
@@ -90,20 +89,20 @@ const OneTimeCredentialsModal: React.FC<OneTimeCredentialsModalProps> = ({
                   {credentials.email}
                 </span>
               </div>
+            ) : (
+              <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-2.5 dark:border-gray-700">
+                <span className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+                  Username
+                </span>
+                <span className="font-mono text-sm text-gray-800 dark:text-gray-200">
+                  {credentials.username}
+                </span>
+              </div>
             )}
-
-            <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-2.5 dark:border-gray-700">
-              <span className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
-                Username
-              </span>
-              <span className="font-mono text-sm text-gray-800 dark:text-gray-200">
-                {credentials.username}
-              </span>
-            </div>
 
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
-                Temporary Password
+                Password
               </span>
               <span className="rounded-lg border border-brand-200 bg-white px-3 py-1 font-mono text-base font-bold tracking-wider text-brand-700 dark:border-brand-500/30 dark:bg-gray-900 dark:text-brand-300">
                 {credentials.tempPassword}

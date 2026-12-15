@@ -21,7 +21,7 @@ export interface AdmitFormValues {
   guardianAddress: string;
   createAccount: boolean;
   email: string;
-  username: string;
+  password: string;
 }
 
 export function createInitialAdmitValues(defaultDepartmentId: string): AdmitFormValues {
@@ -45,7 +45,7 @@ export function createInitialAdmitValues(defaultDepartmentId: string): AdmitForm
     guardianAddress: "",
     createAccount: true,
     email: "",
-    username: "",
+    password: "",
   };
 }
 
@@ -131,7 +131,7 @@ export function validateAdmitForm(values: AdmitFormValues): {
   const gAddr = optionalField("guardianAddress", "multilineText", "Guardian Address", 500);
 
   let email: string | undefined;
-  let username: string | undefined;
+  let password: string | undefined;
   if (values.createAccount) {
     const em = validateAndSanitizeField(values.email, {
       preset: "email", required: true, label: "Login Email",
@@ -139,11 +139,16 @@ export function validateAdmitForm(values: AdmitFormValues): {
     if (!em.valid) errors.email = em.error ?? "Invalid email.";
     else email = String(em.sanitized).toLowerCase();
 
-    if (values.username.trim() !== "") {
-      const u = validateAndSanitizeField(values.username, { preset: "username", label: "Username" });
-      if (!u.valid) errors.username = u.error ?? "Invalid username.";
-      else username = String(u.sanitized);
-    }
+    const pw = validateAndSanitizeField(values.password, {
+      preset: "password",
+      required: true,
+      pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,128}$/,
+      patternMessage:
+        "Login Password must be at least 8 characters with uppercase, lowercase, and a number.",
+      label: "Login Password",
+    });
+    if (!pw.valid) errors.password = pw.error ?? "Invalid password.";
+    else password = String(pw.sanitized);
   }
 
   if (Object.keys(errors).length > 0) return { errors };
@@ -174,7 +179,7 @@ export function validateAdmitForm(values: AdmitFormValues): {
       },
       createAccount: values.createAccount,
       email,
-      username,
+      password,
     },
   };
 }

@@ -169,6 +169,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
 
+  // Profile picture update handler (PATCH /api/auth/profile-picture)
+  const updateProfilePicture = useCallback(
+    async (profilePicture: string | null) => {
+      try {
+        const { message, session } =
+          await AuthService.updateProfilePicture(profilePicture);
+        if (session) {
+          setCurrentUser(session);
+        }
+        return { success: true, message };
+      } catch (error: unknown) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Failed to update profile photo.";
+        return { success: false, error: message };
+      }
+    },
+    [],
+  );
+
   // Logout handler
   const logout = useCallback(async () => {
     setIsLoading(true);
@@ -222,6 +243,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     sessionVerificationFailed,
     login,
     changePassword,
+    updateProfilePicture,
     refreshSession,
     logout,
     hasRole,

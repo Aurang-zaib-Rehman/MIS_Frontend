@@ -65,6 +65,7 @@ export default function UserDropdown() {
           <img
             src={currentUser?.avatar || "/images/user/owner.png"}
             alt={currentUser?.name || "User Avatar"}
+            className="h-full w-full object-cover"
           />
         </span>
 

@@ -12,7 +12,7 @@ export interface StaffFormValues {
   address: string;
   createAccount: boolean;
   email: string;
-  username: string;
+  password: string;
 }
 
 export function validateStaffForm(
@@ -90,7 +90,7 @@ export function validateStaffForm(
   }
 
   let email: string | undefined;
-  let username: string | undefined;
+  let password: string | undefined;
   if (!isEdit && values.createAccount) {
     const em = validateAndSanitizeField(values.email, {
       preset: "email",
@@ -100,14 +100,16 @@ export function validateStaffForm(
     if (!em.valid) errors.email = em.error ?? "Invalid email.";
     else email = String(em.sanitized).toLowerCase();
 
-    if (values.username.trim() !== "") {
-      const u = validateAndSanitizeField(values.username, {
-        preset: "username",
-        label: "Username",
-      });
-      if (!u.valid) errors.username = u.error ?? "Invalid username.";
-      else username = String(u.sanitized);
-    }
+    const pw = validateAndSanitizeField(values.password, {
+      preset: "password",
+      required: true,
+      pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,128}$/,
+      patternMessage:
+        "Login Password must be at least 8 characters with uppercase, lowercase, and a number.",
+      label: "Login Password",
+    });
+    if (!pw.valid) errors.password = pw.error ?? "Invalid password.";
+    else password = String(pw.sanitized);
   }
 
   if (Object.keys(errors).length > 0) return { errors };
@@ -125,7 +127,7 @@ export function validateStaffForm(
       address,
       createAccount: isEdit ? undefined : values.createAccount,
       email,
-      username,
+      password,
     },
   };
 }

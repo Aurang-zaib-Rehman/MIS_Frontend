@@ -103,7 +103,7 @@ export const StaffCreateLoginModal: React.FC<StaffCreateLoginModalProps> = ({
   onCreated,
 }) => {
   const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -123,24 +123,24 @@ export const StaffCreateLoginModal: React.FC<StaffCreateLoginModalProps> = ({
       return;
     }
 
-    let cleanUsername: string | undefined;
-    if (username.trim() !== "") {
-      const uCheck = validateAndSanitizeField(username, {
-        preset: "username",
-        label: "Username",
-      });
-      if (!uCheck.valid) {
-        setError(uCheck.error ?? "Enter a valid username.");
-        return;
-      }
-      cleanUsername = String(uCheck.sanitized);
+    const pwCheck = validateAndSanitizeField(password, {
+      preset: "password",
+      required: true,
+      pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,128}$/,
+      patternMessage:
+        "Login Password must be at least 8 characters with uppercase, lowercase, and a number.",
+      label: "Login Password",
+    });
+    if (!pwCheck.valid) {
+      setError(pwCheck.error ?? "Enter a valid password.");
+      return;
     }
 
     setIsSaving(true);
     try {
       const res = await createStaffAccount(staff.id, {
         email: String(emailCheck.sanitized).toLowerCase(),
-        username: cleanUsername,
+        password: String(pwCheck.sanitized),
       });
       onClose();
       onCreated(res.message, staff.fullName, res.account);
@@ -177,14 +177,16 @@ export const StaffCreateLoginModal: React.FC<StaffCreateLoginModalProps> = ({
         />
 
         <SecureInput
-          label="Username (Optional)"
-          preset="username"
-          value={username}
+          label="Login Password"
+          preset="password"
+          required
+          value={password}
           onValueChange={(v) => {
-            setUsername(v);
+            setPassword(v);
             if (error) setError(null);
           }}
-          placeholder="Auto-generated if blank"
+          hint="Min 8 chars with uppercase, lowercase, and a number"
+          placeholder="Enter initial password"
           disabled={isSaving}
         />
 

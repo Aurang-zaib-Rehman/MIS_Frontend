@@ -59,6 +59,7 @@ interface RawSessionUserInput {
   studentId?: unknown;
   mustChangePassword?: unknown;
   lastLoginAt?: unknown;
+  profilePicture?: unknown;
 }
 
 /**
@@ -113,6 +114,12 @@ function buildAuthSession(
       ? rawUser.lastLoginAt
       : null;
 
+  const profilePicture =
+    typeof rawUser.profilePicture === "string" &&
+    rawUser.profilePicture.trim().length > 0
+      ? rawUser.profilePicture.trim()
+      : null;
+
   return {
     userId,
     username,
@@ -124,10 +131,12 @@ function buildAuthSession(
     studentId,
     mustChangePassword: Boolean(rawUser.mustChangePassword),
     lastLoginAt,
+    profilePicture,
     avatar:
-      role === "ADMIN"
+      profilePicture ??
+      (role === "ADMIN"
         ? "/images/user/muhtamim.jpeg"
-        : "/images/user/user-01.jpg",
+        : "/images/user/user-01.jpg"),
     loginTimestamp: Date.now(),
     token,
   };
@@ -151,6 +160,7 @@ function persistAuthSession(session: AuthSession, rememberMe: boolean): void {
     studentId: session.studentId ?? null,
     mustChangePassword: Boolean(session.mustChangePassword),
     lastLoginAt: session.lastLoginAt ?? null,
+    profilePicture: session.profilePicture ?? null,
   };
 
   setStoredUser(cached, rememberMe);
@@ -222,6 +232,34 @@ export class AuthService {
     return {
       message: response?.message || "Password changed successfully.",
       session: refreshed ?? optimisticSession,
+    };
+  }
+
+  /**
+   * Updates the authenticated user's profile picture via PATCH /api/auth/profile-picture.
+   */
+  public static async updateProfilePicture(
+    profilePicture: string | null,
+  ): Promise<{ message: string; session: AuthSession | null }> {
+    const token = getStoredToken();
+    const response = await apiClient.patch<BackendMeResponse>(
+      "/api/auth/profile-picture",
+      { profilePicture },
+      { skipSanitize: true },
+    );
+
+    const updated =
+      token && response?.user
+        ? buildAuthSession(response.user, token)
+        : null;
+
+    if (updated) {
+      persistAuthSession(updated, isPersistentSession());
+    }
+
+    return {
+      message: response?.message || "Profile photo updated.",
+      session: updated,
     };
   }
 
