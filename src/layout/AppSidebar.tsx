@@ -233,7 +233,7 @@ const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, setIsMobileOpen } =
     useSidebar();
   const { currentUser } = useAuth();
-  const currentRole = currentUser?.role || "ADMIN";
+  const currentRole = currentUser?.role ?? null;
   const homeRoute = currentUser ? getDefaultRouteForRole(currentUser.role) : "/";
   const { t } = useTranslation();
   const location = useLocation();
@@ -241,7 +241,8 @@ const AppSidebar: React.FC = () => {
   const activeNavItems = useMemo(() => {
     if (currentRole === "STUDENT") return studentNavItems;
     if (currentRole === "TEACHER") return teacherNavItems;
-    return navItems;
+    if (currentRole === "ADMIN") return navItems;
+    return [];
   }, [currentRole]);
 
   const activeOthersItems = useMemo(() => {
@@ -533,8 +534,10 @@ const AppSidebar: React.FC = () => {
                   currentRole === "STUDENT"
                     ? "Student Portal"
                     : currentRole === "TEACHER"
-                    ? "Teacher Portal"
-                    : "Madrassa Administration"
+                      ? "Teacher Portal"
+                      : currentRole === "ADMIN"
+                        ? "Madrassa Administration"
+                        : "Portal"
                 ) : (
                   <HorizontaLDots className="size-6" />
                 )}

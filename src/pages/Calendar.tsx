@@ -152,6 +152,7 @@ export default function CalendarPage() {
   };
 
   const handleSave = async (payload: CreateCalendarEventPayload) => {
+    if (!isAdmin) return;
     setIsSubmitting(true);
     setModalError(null);
     setPageSuccess(null);
@@ -170,6 +171,7 @@ export default function CalendarPage() {
   };
 
   const handleDelete = async (id: number) => {
+    if (!isAdmin) return;
     setIsSubmitting(true);
     setModalError(null);
     setPageSuccess(null);
@@ -202,6 +204,7 @@ export default function CalendarPage() {
           onSessionChange={setSessionFilter}
           sessions={sessions}
           onAddClick={() => {
+            if (!isAdmin) return;
             setSelectedEvent(null);
             setInitialStartDate(getLocalIsoDate());
             setInitialEndDate("");

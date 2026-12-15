@@ -16,7 +16,7 @@ import { validateAndSanitizeField } from "@/utils/security";
 export default function SignInForm() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentUser, isAuthenticated, login } = useAuth();
+  const { currentUser, isAuthenticated, isLoading, login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,8 +27,9 @@ export default function SignInForm() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // If already authenticated, redirect to /change-password (when required) or role landing page
+  // If already authenticated (after live session verification), redirect safely
   useEffect(() => {
+    if (isLoading) return;
     if (isAuthenticated && currentUser) {
       if (currentUser.mustChangePassword) {
         navigate("/change-password", { replace: true });
@@ -45,7 +46,7 @@ export default function SignInForm() {
           : getDefaultRouteForRole(currentUser.role);
       navigate(destination, { replace: true });
     }
-  }, [isAuthenticated, currentUser, navigate, location.state]);
+  }, [isLoading, isAuthenticated, currentUser, navigate, location.state]);
 
   // Form submission connected to POST /api/auth/login ({ email, password })
   const handleSubmit = async (e: React.FormEvent) => {

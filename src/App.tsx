@@ -99,7 +99,7 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route path="/dashboard" element={<DashboardHome />} />
+            <Route path="/dashboard" element={<AdminRoute element={<DashboardHome />} />} />
 
             {/* Admin Portal Phases 1-5 (ADMIN only) */}
             <Route path="/admin/sessions" element={<AdminRoute element={<AcademicSessionsPage />} />} />

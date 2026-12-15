@@ -229,7 +229,9 @@ export class AuthService {
    * Validates the active JWT token against GET /api/auth/me and refreshes user identity.
    * Returns null immediately if no JWT token is present (never falls back to mock sessions).
    */
-  public static async validateSession(): Promise<AuthSession | null> {
+  public static async validateSession(options?: {
+    throwOnTransientError?: boolean;
+  }): Promise<AuthSession | null> {
     const token = getStoredToken();
     if (!token) {
       this.clearSession();
@@ -262,7 +264,12 @@ export class AuthService {
         return null;
       }
 
-      // On temporary network outage, hydrate from validated cached storage (fail closed if corrupted)
+      // Fail-closed callers (AuthContext startup/retry) handle transient outages explicitly
+      if (options?.throwOnTransientError) {
+        throw error;
+      }
+
+      // Non-strict callers (e.g., post-changePassword) fall back to cached session if valid
       const cachedSession = this.getCurrentSession();
       if (!cachedSession) {
         this.clearSession();

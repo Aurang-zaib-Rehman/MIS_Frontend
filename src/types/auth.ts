@@ -151,6 +151,7 @@ export interface AuthContextType {
   currentUser: AuthSession | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  sessionVerificationFailed: boolean;
   login: (
     credentials: LoginCredentials,
   ) => Promise<{ success: boolean; error?: string; session?: AuthSession }>;

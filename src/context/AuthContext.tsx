@@ -45,16 +45,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       return false;
     }
   });
+  const [sessionVerificationFailed, setSessionVerificationFailed] =
+    useState<boolean>(false);
 
   const refreshSession = useCallback(async (): Promise<AuthSession | null> => {
+    setIsLoading(true);
     try {
-      const validated = await AuthService.validateSession();
+      const validated = await AuthService.validateSession({
+        throwOnTransientError: true,
+      });
       setCurrentUser(validated);
+      setSessionVerificationFailed(false);
       return validated;
     } catch (error) {
       console.error("[AuthProvider] Failed to refresh session:", error);
       setCurrentUser(null);
+      setSessionVerificationFailed(true);
       return null;
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -62,6 +71,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const handleAuthExpired = () => {
       setCurrentUser(null);
+      setSessionVerificationFailed(false);
       setIsLoading(false);
     };
     window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
@@ -77,14 +87,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     const verifyBackendSession = async () => {
       const stored = AuthService.getCurrentSession();
       if (!stored?.token) {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          setSessionVerificationFailed(false);
+          setIsLoading(false);
+        }
         return;
       }
 
       try {
-        const validated = await AuthService.validateSession();
+        const validated = await AuthService.validateSession({
+          throwOnTransientError: true,
+        });
         if (isMounted) {
           setCurrentUser(validated);
+          setSessionVerificationFailed(false);
         }
       } catch (error) {
         console.error(
@@ -93,6 +109,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         );
         if (isMounted) {
           setCurrentUser(null);
+          setSessionVerificationFailed(true);
         }
       } finally {
         if (isMounted) {
@@ -114,6 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       const session = await AuthService.login(credentials);
       setCurrentUser(session);
+      setSessionVerificationFailed(false);
       return { success: true, session };
     } catch (error: unknown) {
       const message =
@@ -157,10 +175,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       await AuthService.logout();
       setCurrentUser(null);
+      setSessionVerificationFailed(false);
     } catch (error) {
       console.error("[AuthProvider] Error during logout:", error);
       AuthService.clearSession();
       setCurrentUser(null);
+      setSessionVerificationFailed(false);
     } finally {
       setIsLoading(false);
     }
@@ -197,8 +217,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const value: AuthContextType = {
     currentUser,
-    isAuthenticated: Boolean(currentUser),
+    isAuthenticated: Boolean(currentUser) && !sessionVerificationFailed,
     isLoading,
+    sessionVerificationFailed,
     login,
     changePassword,
     refreshSession,

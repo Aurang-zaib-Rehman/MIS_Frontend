@@ -9,11 +9,13 @@ export default function NotificationDropdown() {
   const { currentUser } = useAuth();
 
   const announcementsPath =
-    currentUser?.role === "TEACHER"
-      ? "/teacher/announcements"
-      : currentUser?.role === "STUDENT"
-        ? "/student/announcements"
-        : "/admin/announcements";
+    currentUser?.role === "ADMIN"
+      ? "/admin/announcements"
+      : currentUser?.role === "TEACHER"
+        ? "/teacher/announcements"
+        : currentUser?.role === "STUDENT"
+          ? "/student/announcements"
+          : null;
 
   const toggleDropdown = () => setIsOpen((prev) => !prev);
   const closeDropdown = () => setIsOpen(false);
@@ -59,13 +61,15 @@ export default function NotificationDropdown() {
           </p>
         </div>
 
-        <Link
-          to={announcementsPath}
-          onClick={closeDropdown}
-          className="mt-2 block rounded-lg border border-gray-300 bg-white px-4 py-2 text-center text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-        >
-          View All Announcements
-        </Link>
+        {announcementsPath && (
+          <Link
+            to={announcementsPath}
+            onClick={closeDropdown}
+            className="mt-2 block rounded-lg border border-gray-300 bg-white px-4 py-2 text-center text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          >
+            View All Announcements
+          </Link>
+        )}
       </Dropdown>
     </div>
   );
