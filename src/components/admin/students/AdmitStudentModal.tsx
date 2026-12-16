@@ -57,7 +57,7 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
     [sessions],
   );
   const [values, setValues] = useState<AdmitFormValues>(() =>
-    createInitialAdmitValues(departments[0] ? String(departments[0].id) : ""),
+    createInitialAdmitValues(""),
   );
   const [certificateFile, setCertificateFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -82,7 +82,11 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    const result = validateAdmitForm(values);
+    if (!activeSession) {
+      setFormError("An active academic session is required before admitting students.");
+      return;
+    }
+    const result = validateAdmitForm(values, darjas);
     if (!result.payload) {
       setErrors(result.errors);
       setFormError(Object.values(result.errors)[0]);
@@ -91,10 +95,7 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const payload = { ...result.payload };
-      if (payload.darjaId && activeSession) {
-        payload.sessionId = activeSession.id;
-      }
+      const payload = { ...result.payload, sessionId: activeSession.id };
       if (certificateFile) {
         const fileDataUrl = await prepareDocumentDataUrl(certificateFile);
         payload.previousCertificate = {
@@ -131,6 +132,16 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
         <h4 className="text-xl font-semibold text-gray-800 dark:text-white/90">
           Admit New Student
         </h4>
+
+        {!activeSession && (
+          <div className="mt-4">
+            <Alert
+              variant="warning"
+              title="Active Session Required"
+              message="Activate an academic session under Sessions before admitting students."
+            />
+          </div>
+        )}
 
         {formError && (
           <div className="mt-4">

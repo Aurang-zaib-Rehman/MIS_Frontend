@@ -67,20 +67,21 @@ const AdmitStudentFields: React.FC<AdmitStudentFieldsProps> = ({
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormSelect label="Department" required value={values.departmentId} onChange={handleDepartmentChange} options={deptOptions} emptyOptionLabel="Select department" error={errors.departmentId} disabled={disabled} />
+        <FormSelect label="Department" required value={values.departmentId} onChange={handleDepartmentChange} options={deptOptions} emptyOptionLabel="Select Department" error={errors.departmentId} disabled={disabled} />
         <FormSelect
-          label="Darja (Optional Initial Enrollment)"
+          label="Darja"
+          required
           value={values.darjaId}
           onChange={(v) => onChange("darjaId", v)}
           options={darjaOptions}
           emptyOptionLabel={
             !values.departmentId
-              ? "Select department first"
+              ? "Select Department first"
               : !hasActiveSession
-                ? "Activate a session to enroll"
+                ? "No active academic session"
                 : darjaOptions.length === 0
                   ? "No Darjas in this department"
-                  : "Select Darja (Optional)"
+                  : "Select Darja"
           }
           error={errors.darjaId}
           disabled={disabled || !values.departmentId || !hasActiveSession || darjaOptions.length === 0}

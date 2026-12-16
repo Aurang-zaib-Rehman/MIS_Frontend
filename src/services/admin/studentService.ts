@@ -108,7 +108,7 @@ export interface GuardianInputPayload {
 export interface CreateStudentPayload {
   student: CreateStudentDetailsPayload;
   guardian: GuardianInputPayload;
-  darjaId?: number;
+  darjaId: number;
   sessionId?: number;
   previousCertificate?: UploadStudentDocumentPayload | null;
   createAccount?: boolean;

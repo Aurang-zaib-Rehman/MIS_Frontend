@@ -1,5 +1,9 @@
 import { validateAndSanitizeField } from "@/utils/security";
-import { getLocalIsoDate, type CreateStudentPayload } from "@/services/admin";
+import {
+  getLocalIsoDate,
+  type CreateStudentPayload,
+  type Darja,
+} from "@/services/admin";
 
 export interface AdmitFormValues {
   admissionNo: string;
@@ -51,7 +55,10 @@ export function createInitialAdmitValues(defaultDepartmentId: string): AdmitForm
   };
 }
 
-export function validateAdmitForm(values: AdmitFormValues): {
+export function validateAdmitForm(
+  values: AdmitFormValues,
+  darjas: Darja[],
+): {
   payload?: CreateStudentPayload;
   errors: Record<string, string>;
 } {
@@ -72,7 +79,20 @@ export function validateAdmitForm(values: AdmitFormValues): {
   if (values.dateOfBirth && values.admissionDate && values.admissionDate < values.dateOfBirth) {
     errors.admissionDate = "Admission date cannot be before date of birth.";
   }
-  if (!values.departmentId) errors.departmentId = "Department is required.";
+  const deptId = Number(values.departmentId);
+  if (!values.departmentId || !Number.isInteger(deptId) || deptId < 1) {
+    errors.departmentId = "Department is required.";
+  }
+
+  const darjaId = Number(values.darjaId);
+  if (!values.darjaId || !Number.isInteger(darjaId) || darjaId < 1) {
+    errors.darjaId = "Darja is required.";
+  } else if (Number.isInteger(deptId) && deptId > 0) {
+    const matched = darjas.find((d) => d.id === darjaId);
+    if (!matched || matched.departmentId !== deptId) {
+      errors.darjaId = "Selected Darja does not belong to the chosen Department.";
+    }
+  }
 
   let monthlyFee = 0;
   if (values.monthlyFee.trim() !== "") {
@@ -163,7 +183,7 @@ export function validateAdmitForm(values: AdmitFormValues): {
         fullName: String(name.sanitized),
         dateOfBirth: values.dateOfBirth,
         admissionDate: values.admissionDate,
-        departmentId: Number(values.departmentId),
+        departmentId: deptId,
         monthlyFee,
         cnicFormB,
         contactNumber,
@@ -179,7 +199,7 @@ export function validateAdmitForm(values: AdmitFormValues): {
         occupation: gOcc,
         address: gAddr,
       },
-      darjaId: values.darjaId ? Number(values.darjaId) : undefined,
+      darjaId,
       createAccount: values.createAccount,
       email,
       password,
