@@ -164,7 +164,7 @@ const TimetableSlotModal: React.FC<TimetableSlotModalProps> = ({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <FormSelect label="Day" required value={dayOfWeek} onChange={setDayOfWeek} options={DAY_OF_WEEK_OPTIONS} disabled={isSaving} />
-            <SecureInput label="Period (1-20)" preset="numeric" required min={1} max={20} value={periodNumber} onValueChange={setPeriodNumber} disabled={isSaving} />
+            <SecureInput label="Period (1-20)" preset="integer" required min={1} max={20} value={periodNumber} onValueChange={setPeriodNumber} disabled={isSaving} />
             <FormSelect label="Room" required value={roomId} onChange={(v) => { setRoomId(v); if (error) setError(null); }} options={rooms.map((r) => ({ value: String(r.id), label: r.name }))} emptyOptionLabel="Select room" disabled={isSaving} />
           </div>
 

@@ -122,7 +122,7 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <SecureInput label="Contact Number" preset="phone" required value={form.contactNumber} onValueChange={(v) => setField("contactNumber", v)} error={errors.contactNumber} placeholder="0300-1234567" disabled={isSubmitting} />
+            <SecureInput label="Contact Number" preset="pkPhone" required value={form.contactNumber} onValueChange={(v) => setField("contactNumber", v)} error={errors.contactNumber} placeholder="0300-1234567" disabled={isSubmitting} />
             <SecureInput label="Designation" preset="plainText" required minLength={1} maxLength={100} value={form.designation} onValueChange={(v) => setField("designation", v)} error={errors.designation} placeholder="e.g. Senior Mudarris" disabled={isSubmitting} />
           </div>
 

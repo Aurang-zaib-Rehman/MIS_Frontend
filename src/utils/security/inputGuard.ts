@@ -16,8 +16,10 @@ export type InputPreset =
   | "personName"
   | "cnic"
   | "phone"
+  | "pkPhone"
   | "email"
   | "numeric"
+  | "integer"
   | "decimal"
   | "username"
   | "password";
@@ -92,12 +94,20 @@ export const INPUT_PRESET_DEFAULTS: Record<InputPreset, PresetConfig> = {
     patternMessage: "must match format XXXXX-XXXXXXX-X",
   },
   phone: {
-    maxLength: 20,
+    maxLength: 15,
     minLength: 10,
     allowNewlines: false,
-    pattern: /^(?:\+92|0092|0)?(?:3[0-9]{2}|[2-9][0-9]{1,3})[\s-]?[0-9]{7}$/,
+    pattern: /^(?:03[0-9]{2}-[0-9]{7}|\+92-3[0-9]{2}-[0-9]{7}|0[2-9][0-9]{1,2}-[0-9]{6,7}|(?:\+92|0092|0)?(?:3[0-9]{2}|[2-9][0-9]{1,3})[\s-]?[0-9]{7})$/,
     patternMessage:
-      "must be a valid Pakistani phone number (e.g. 0300-1234567 or +923001234567)",
+      "must be a valid Pakistani phone number (e.g. 0302-9558584 or +92-302-9558584)",
+  },
+  pkPhone: {
+    maxLength: 15,
+    minLength: 11,
+    allowNewlines: false,
+    pattern: /^(?:03[0-9]{2}-[0-9]{7}|\+92-3[0-9]{2}-[0-9]{7}|0[2-9][0-9]{1,2}-[0-9]{6,7})$/,
+    patternMessage:
+      "must be a valid Pakistani phone number (e.g. 0302-9558584 or +92-302-9558584)",
   },
   email: {
     maxLength: 254,
@@ -109,6 +119,12 @@ export const INPUT_PRESET_DEFAULTS: Record<InputPreset, PresetConfig> = {
     maxLength: 20,
     allowNewlines: false,
     pattern: /^-?[0-9]+$/,
+    patternMessage: "must be a whole number",
+  },
+  integer: {
+    maxLength: 20,
+    allowNewlines: false,
+    pattern: /^[0-9]+$/,
     patternMessage: "must be a whole number",
   },
   decimal: {
@@ -434,7 +450,7 @@ export function validateAndSanitizeField(
   }
 
   // Numeric & decimal conversion + bounds validation
-  if (preset === "numeric" || preset === "decimal") {
+  if (preset === "numeric" || preset === "integer" || preset === "decimal") {
     const numValue = Number(sanitized);
     if (!Number.isFinite(numValue)) {
       return {
@@ -443,7 +459,7 @@ export function validateAndSanitizeField(
         error: `${label} must be a valid number.`,
       };
     }
-    if (preset === "numeric" && !Number.isInteger(numValue)) {
+    if ((preset === "numeric" || preset === "integer") && !Number.isInteger(numValue)) {
       return {
         valid: false,
         sanitized,

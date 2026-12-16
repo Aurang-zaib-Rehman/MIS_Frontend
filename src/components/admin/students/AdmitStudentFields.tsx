@@ -47,8 +47,8 @@ const AdmitStudentFields: React.FC<AdmitStudentFieldsProps> = ({
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <SecureInput label="Student Phone (Optional)" preset="phone" value={values.contactNumber} onValueChange={(v) => onChange("contactNumber", v)} error={errors.contactNumber} placeholder="0300-1234567" disabled={disabled} />
-        <SecureInput label="Emergency Phone (Optional)" preset="phone" value={values.emergencyContact} onValueChange={(v) => onChange("emergencyContact", v)} error={errors.emergencyContact} placeholder="0301-7654321" disabled={disabled} />
+        <SecureInput label="Student Phone (Optional)" preset="pkPhone" value={values.contactNumber} onValueChange={(v) => onChange("contactNumber", v)} error={errors.contactNumber} placeholder="0300-1234567" disabled={disabled} />
+        <SecureInput label="Emergency Phone (Optional)" preset="pkPhone" value={values.emergencyContact} onValueChange={(v) => onChange("emergencyContact", v)} error={errors.emergencyContact} placeholder="0301-7654321" disabled={disabled} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

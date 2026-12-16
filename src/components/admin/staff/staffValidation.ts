@@ -38,7 +38,7 @@ export function validateStaffForm(
   if (!cnic.valid) errors.cnic = cnic.error ?? "Invalid CNIC.";
 
   const phone = validateAndSanitizeField(values.contactNumber, {
-    preset: "phone",
+    preset: "pkPhone",
     required: true,
     label: "Contact Number",
   });

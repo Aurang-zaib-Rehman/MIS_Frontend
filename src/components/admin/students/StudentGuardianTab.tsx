@@ -38,7 +38,7 @@ const StudentGuardianTab: React.FC<StudentGuardianTabProps> = ({
     if (!nCheck.valid) return setError(nCheck.error ?? "Invalid guardian name.");
     const rCheck = validateAndSanitizeField(relationship, { preset: "plainText", required: true, minLength: 1, maxLength: 50, label: "Relationship" });
     if (!rCheck.valid) return setError(rCheck.error ?? "Invalid relationship.");
-    const pCheck = validateAndSanitizeField(contactNumber, { preset: "phone", required: true, label: "Phone" });
+    const pCheck = validateAndSanitizeField(contactNumber, { preset: "pkPhone", required: true, label: "Phone" });
     if (!pCheck.valid) return setError(pCheck.error ?? "Invalid phone.");
 
     const payload: {
@@ -110,7 +110,7 @@ const StudentGuardianTab: React.FC<StudentGuardianTabProps> = ({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <SecureInput label="Phone" preset="phone" required value={contactNumber} onValueChange={setContactNumber} disabled={isSaving} />
+            <SecureInput label="Phone" preset="pkPhone" required value={contactNumber} onValueChange={setContactNumber} placeholder="0300-1234567" disabled={isSaving} />
             <SecureInput label="Occupation (Optional)" preset="plainText" maxLength={100} value={occupation} onValueChange={setOccupation} placeholder="Keep existing if blank" disabled={isSaving} />
           </div>
 

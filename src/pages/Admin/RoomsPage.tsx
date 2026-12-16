@@ -9,6 +9,7 @@ import { SecureInput } from "@/components/security";
 import { useModal } from "@/hooks/useModal";
 import {
   AdminDataTable,
+  FormSelect,
   type AdminTableColumn,
 } from "@/components/admin/common";
 import RoomFormModal from "@/components/admin/rooms/RoomFormModal";
@@ -18,6 +19,7 @@ import { getApiErrorMessage, listRooms, type Room } from "@/services/admin";
 const RoomsPage: React.FC = () => {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBlock, setSelectedBlock] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [refreshTick, setRefreshTick] = useState(0);
   const [pageError, setPageError] = useState<string | null>(null);
@@ -43,16 +45,49 @@ const RoomsPage: React.FC = () => {
     };
   }, [refreshTick]);
 
+  const blockOptions = useMemo(() => {
+    const unique = new Map<string, string>();
+    let hasUnassigned = false;
+    for (const r of rooms) {
+      const trimmed = (r.building ?? "").trim();
+      if (!trimmed) {
+        hasUnassigned = true;
+      } else {
+        const key = trimmed.toLowerCase();
+        if (!unique.has(key)) unique.set(key, trimmed);
+      }
+    }
+    const sorted = Array.from(unique.values())
+      .sort((a, b) => a.localeCompare(b))
+      .map((b) => ({ value: b, label: b }));
+    if (hasUnassigned) {
+      sorted.push({ value: "__UNASSIGNED__", label: "Unassigned Block" });
+    }
+    return sorted;
+  }, [rooms]);
+
   const filteredRooms = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return rooms;
-    return rooms.filter(
-      (r) =>
+    const blockTarget = selectedBlock.trim().toLowerCase();
+
+    return rooms.filter((r) => {
+      const building = (r.building ?? "").trim();
+      if (selectedBlock === "__UNASSIGNED__") {
+        if (building !== "") return false;
+      } else if (blockTarget && building.toLowerCase() !== blockTarget) {
+        return false;
+      }
+
+      if (!q) return true;
+      return (
         r.name.toLowerCase().includes(q) ||
-        (r.building ?? "").toLowerCase().includes(q) ||
-        (r.capacity !== null && String(r.capacity).includes(q)),
-    );
-  }, [rooms, searchQuery]);
+        building.toLowerCase().includes(q) ||
+        (r.capacity !== null && String(r.capacity).includes(q))
+      );
+    });
+  }, [rooms, searchQuery, selectedBlock]);
+
+  const hasActiveFilters = Boolean(searchQuery.trim() || selectedBlock);
 
   const totalCapacity = useMemo(
     () => rooms.reduce((sum, r) => sum + (r.capacity ?? 0), 0),
@@ -71,7 +106,7 @@ const RoomsPage: React.FC = () => {
     },
     {
       key: "building",
-      header: "Building",
+      header: "Block / Building",
       render: (r) => (
         <span className="text-sm text-gray-600 dark:text-gray-300">
           {r.building || "-"}
@@ -141,16 +176,40 @@ const RoomsPage: React.FC = () => {
 
         <ComponentCard title="Classrooms & Halls" desc="Rooms available for timetabling.">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="w-full sm:max-w-xs">
-              <SecureInput
-                preset="plainText"
-                maxLength={100}
-                value={searchQuery}
-                onValueChange={setSearchQuery}
-                placeholder="Search room or building..."
-                aria-label="Search rooms"
-                validateOnBlur={false}
-              />
+            <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="w-full sm:max-w-xs">
+                <SecureInput
+                  preset="plainText"
+                  maxLength={100}
+                  value={searchQuery}
+                  onValueChange={setSearchQuery}
+                  placeholder="Search room name or number..."
+                  aria-label="Search rooms"
+                  validateOnBlur={false}
+                />
+              </div>
+              <div className="w-full sm:w-52">
+                <FormSelect
+                  ariaLabel="Filter by block"
+                  value={selectedBlock}
+                  onChange={setSelectedBlock}
+                  options={blockOptions}
+                  emptyOptionLabel="All Blocks"
+                />
+              </div>
+              {hasActiveFilters && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedBlock("");
+                  }}
+                >
+                  Clear
+                </Button>
+              )}
             </div>
             <Button
               size="sm"
@@ -175,7 +234,7 @@ const RoomsPage: React.FC = () => {
             emptyDescription={
               rooms.length === 0
                 ? "Add a room to use in timetables."
-                : "Try adjusting your search."
+                : "Try adjusting your search or block filter."
             }
           />
         </ComponentCard>

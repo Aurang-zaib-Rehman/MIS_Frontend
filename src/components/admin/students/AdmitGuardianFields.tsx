@@ -32,7 +32,7 @@ const AdmitGuardianFields: React.FC<AdmitGuardianFieldsProps> = ({
 
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <SecureInput label="Relationship" preset="plainText" required minLength={1} maxLength={50} value={values.relationship} onValueChange={(v) => onChange("relationship", v)} error={errors.relationship} placeholder="Father / Uncle" disabled={disabled} />
-      <SecureInput label="Guardian Phone" preset="phone" required value={values.guardianContact} onValueChange={(v) => onChange("guardianContact", v)} error={errors.guardianContact} placeholder="0300-1234567" disabled={disabled} />
+      <SecureInput label="Guardian Phone" preset="pkPhone" required value={values.guardianContact} onValueChange={(v) => onChange("guardianContact", v)} error={errors.guardianContact} placeholder="0300-1234567" disabled={disabled} />
       <SecureInput label="Occupation (Optional)" preset="plainText" maxLength={100} value={values.guardianOccupation} onValueChange={(v) => onChange("guardianOccupation", v)} error={errors.guardianOccupation} placeholder="e.g. Business" disabled={disabled} />
     </div>
 

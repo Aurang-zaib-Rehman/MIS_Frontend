@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import Alert from "@/components/ui/alert/Alert";
 import { SecureInput, SecureTextArea } from "@/components/security";
+import { validateAndSanitizeField } from "@/utils/security";
 import { FormSelect, ModalFooter } from "@/components/admin/common";
 import {
   createDonor,
@@ -60,16 +61,35 @@ const DonorFormModal: React.FC<DonorFormModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    if (donorName.trim().length < 2) {
-      setFormError("Donor name must be at least 2 characters.");
+    const nameCheck = validateAndSanitizeField(donorName, {
+      preset: "personName",
+      required: true,
+      minLength: 2,
+      maxLength: 150,
+      label: "Donor Name",
+    });
+    if (!nameCheck.valid) {
+      setFormError(nameCheck.error ?? "Donor name must be at least 2 characters.");
       return;
+    }
+    let cleanContact: string | null = null;
+    if (contact.trim()) {
+      const phoneCheck = validateAndSanitizeField(contact, {
+        preset: "pkPhone",
+        label: "Contact Phone",
+      });
+      if (!phoneCheck.valid) {
+        setFormError(phoneCheck.error ?? "Enter a valid Pakistani phone number.");
+        return;
+      }
+      cleanContact = String(phoneCheck.sanitized);
     }
     setIsSubmitting(true);
     try {
       const payload = {
-        donorName: donorName.trim(),
+        donorName: String(nameCheck.sanitized),
         donorType,
-        contact: contact.trim() || null,
+        contact: cleanContact,
         address: address.trim() || null,
       };
       const res = editingDonor
@@ -103,7 +123,7 @@ const DonorFormModal: React.FC<DonorFormModalProps> = ({
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <SecureInput
           label="Donor Name"
-          preset="plainText"
+          preset="personName"
           maxLength={150}
           required
           value={donorName}
@@ -120,7 +140,7 @@ const DonorFormModal: React.FC<DonorFormModalProps> = ({
 
         <SecureInput
           label="Contact Phone (Optional)"
-          preset="phone"
+          preset="pkPhone"
           value={contact}
           onValueChange={setContact}
           placeholder="0300-1234567"

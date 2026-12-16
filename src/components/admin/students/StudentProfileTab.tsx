@@ -49,7 +49,7 @@ const StudentProfileTab: React.FC<StudentProfileTabProps> = ({
       return setError(feeCheck.error ?? "Invalid monthly fee.");
     }
 
-    const opt = (val: string, preset: "cnic" | "phone" | "multilineText", label: string, maxLength?: number) => {
+    const opt = (val: string, preset: "cnic" | "pkPhone" | "multilineText", label: string, maxLength?: number) => {
       if (!val.trim()) return { ok: true as const, value: null as string | null };
       const r = validateAndSanitizeField(val, { preset, maxLength, label });
       return r.valid
@@ -59,9 +59,9 @@ const StudentProfileTab: React.FC<StudentProfileTabProps> = ({
 
     const fb = opt(cnicFormB, "cnic", "CNIC / Form-B");
     if (!fb.ok) return setError(fb.error);
-    const phone = opt(contactNumber, "phone", "Student Phone");
+    const phone = opt(contactNumber, "pkPhone", "Student Phone");
     if (!phone.ok) return setError(phone.error);
-    const emer = opt(emergencyContact, "phone", "Emergency Phone");
+    const emer = opt(emergencyContact, "pkPhone", "Emergency Phone");
     if (!emer.ok) return setError(emer.error);
     const perm = opt(permanentAddress, "multilineText", "Permanent Address", 500);
     if (!perm.ok) return setError(perm.error);
@@ -108,8 +108,8 @@ const StudentProfileTab: React.FC<StudentProfileTabProps> = ({
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <SecureInput label="Student Phone" preset="phone" value={contactNumber} onValueChange={setContactNumber} disabled={isSaving} />
-        <SecureInput label="Emergency Phone" preset="phone" value={emergencyContact} onValueChange={setEmergencyContact} disabled={isSaving} />
+        <SecureInput label="Student Phone" preset="pkPhone" value={contactNumber} onValueChange={setContactNumber} placeholder="0300-1234567" disabled={isSaving} />
+        <SecureInput label="Emergency Phone" preset="pkPhone" value={emergencyContact} onValueChange={setEmergencyContact} placeholder="0301-7654321" disabled={isSaving} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

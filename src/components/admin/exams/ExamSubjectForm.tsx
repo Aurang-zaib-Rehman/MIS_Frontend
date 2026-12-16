@@ -146,7 +146,7 @@ const ExamSubjectForm: React.FC<ExamSubjectFormProps> = ({
 
         <SecureInput
           label="Total Marks"
-          preset="numeric"
+          preset="integer"
           required
           disabled={marksLocked}
           value={totalMarks}
@@ -155,7 +155,7 @@ const ExamSubjectForm: React.FC<ExamSubjectFormProps> = ({
 
         <SecureInput
           label="Passing Marks"
-          preset="numeric"
+          preset="integer"
           disabled={marksLocked}
           value={passingMarks}
           onValueChange={setPassingMarks}

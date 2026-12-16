@@ -37,7 +37,7 @@ const ChangeGuardianForm: React.FC<ChangeGuardianFormProps> = ({
     if (!nCheck.valid) return setError(nCheck.error ?? "Invalid guardian name.");
     const rCheck = validateAndSanitizeField(relationship, { preset: "plainText", required: true, minLength: 1, maxLength: 50, label: "Relationship" });
     if (!rCheck.valid) return setError(rCheck.error ?? "Invalid relationship.");
-    const pCheck = validateAndSanitizeField(contact, { preset: "phone", required: true, label: "Phone" });
+    const pCheck = validateAndSanitizeField(contact, { preset: "pkPhone", required: true, label: "Phone" });
     if (!pCheck.valid) return setError(pCheck.error ?? "Invalid phone.");
 
     let cleanOcc: string | null = null;
@@ -86,7 +86,7 @@ const ChangeGuardianForm: React.FC<ChangeGuardianFormProps> = ({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SecureInput label="Relationship" preset="plainText" required minLength={1} maxLength={50} value={relationship} onValueChange={setRelationship} disabled={isSaving} />
-        <SecureInput label="Phone" preset="phone" required value={contact} onValueChange={setContact} disabled={isSaving} />
+        <SecureInput label="Phone" preset="pkPhone" required value={contact} onValueChange={setContact} placeholder="0300-1234567" disabled={isSaving} />
         <SecureInput label="Occupation (Optional)" preset="plainText" maxLength={100} value={occupation} onValueChange={setOccupation} disabled={isSaving} />
       </div>
 

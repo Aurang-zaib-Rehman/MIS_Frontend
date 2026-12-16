@@ -19,6 +19,16 @@ export {
 } from "./inputGuard";
 
 export {
+  filterAlphabeticName,
+  formatPakistaniCnic,
+  formatPakistaniPhone,
+  filterIntegerInput,
+  filterDecimalInput,
+  applyInputMask,
+  type InputMaskOptions,
+} from "./inputMasks";
+
+export {
   FILE_UPLOAD_PRESETS,
   formatFileSize,
   generateSafeFilename,

@@ -83,7 +83,7 @@ export function validateAdmitForm(values: AdmitFormValues): {
 
   const optionalField = (
     key: keyof AdmitFormValues,
-    preset: "cnic" | "phone" | "plainText" | "multilineText",
+    preset: "cnic" | "pkPhone" | "plainText" | "multilineText",
     label: string,
     maxLength?: number,
   ): string | null => {
@@ -98,8 +98,8 @@ export function validateAdmitForm(values: AdmitFormValues): {
   };
 
   const cnicFormB = optionalField("cnicFormB", "cnic", "CNIC / Form-B");
-  const contactNumber = optionalField("contactNumber", "phone", "Student Contact");
-  const emergencyContact = optionalField("emergencyContact", "phone", "Emergency Contact");
+  const contactNumber = optionalField("contactNumber", "pkPhone", "Student Contact");
+  const emergencyContact = optionalField("emergencyContact", "pkPhone", "Emergency Contact");
   const permanentAddress = optionalField("permanentAddress", "multilineText", "Permanent Address", 500);
 
   const curAddr = validateAndSanitizeField(values.currentAddress, {
@@ -123,7 +123,7 @@ export function validateAdmitForm(values: AdmitFormValues): {
   if (!gRel.valid) errors.relationship = gRel.error ?? "Relationship is required.";
 
   const gPhone = validateAndSanitizeField(values.guardianContact, {
-    preset: "phone", required: true, label: "Guardian Contact",
+    preset: "pkPhone", required: true, label: "Guardian Contact",
   });
   if (!gPhone.valid) errors.guardianContact = gPhone.error ?? "Invalid guardian contact.";
 

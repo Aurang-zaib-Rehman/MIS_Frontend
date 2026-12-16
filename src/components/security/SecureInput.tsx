@@ -4,6 +4,7 @@ import { EyeCloseIcon, EyeIcon } from "@/icons";
 import { cn } from "@/utils";
 import {
   INPUT_PRESET_DEFAULTS,
+  applyInputMask,
   detectInjectionPattern,
   sanitizeString,
   validateAndSanitizeField,
@@ -33,6 +34,7 @@ export interface SecureInputProps
   validateOnBlur?: boolean;
   showCharCount?: boolean;
   showPasswordToggle?: boolean;
+  alphabeticOnly?: boolean;
   hint?: string;
   error?: string;
   success?: boolean;
@@ -57,6 +59,7 @@ export const SecureInput: React.FC<SecureInputProps> = ({
   validateOnBlur = true,
   showCharCount = false,
   showPasswordToggle = true,
+  alphabeticOnly = false,
   hint,
   error: externalError,
   success = false,
@@ -83,15 +86,21 @@ export const SecureInput: React.FC<SecureInputProps> = ({
       ? "text"
       : "password"
     : type ??
-      (preset === "email" ? "email" : preset === "phone" ? "tel" : "text");
+      (preset === "email"
+        ? "email"
+        : preset === "phone" || preset === "pkPhone"
+          ? "tel"
+          : "text");
 
   const resolvedInputMode =
     rest.inputMode ??
-    (preset === "numeric"
+    (preset === "numeric" || preset === "integer" || preset === "cnic"
       ? "numeric"
       : preset === "decimal"
         ? "decimal"
-        : undefined);
+        : preset === "phone" || preset === "pkPhone"
+          ? "tel"
+          : undefined);
 
   const buildRule = (): FieldRule => ({
     preset,
@@ -139,13 +148,19 @@ export const SecureInput: React.FC<SecureInputProps> = ({
       }
     }
 
-    const nextValue = sanitizeOnChange
+    const sanitizedRaw = sanitizeOnChange
       ? sanitizeString(raw, {
-          maxLength: effectiveMaxLength,
+          maxLength: effectiveMaxLength * 2,
           allowNewlines: false,
           trim: false,
         })
-      : raw.slice(0, effectiveMaxLength);
+      : raw;
+
+    const allowNegative = min !== undefined ? min < 0 : false;
+    const nextValue = applyInputMask(sanitizedRaw, preset, {
+      alphabeticOnly,
+      allowNegative,
+    }).slice(0, effectiveMaxLength);
 
     const validation = validateAndSanitizeField(nextValue, {
       ...buildRule(),
@@ -169,8 +184,9 @@ export const SecureInput: React.FC<SecureInputProps> = ({
           onValueChange(validation.sanitized, validation);
         }
       } else if (
-        (preset === "numeric" || preset === "decimal") &&
-        validation.valid
+        (preset === "numeric" || preset === "integer" || preset === "decimal") &&
+        validation.valid &&
+        value.trim() !== ""
       ) {
         const normalizedStr = String(validation.sanitized);
         if (normalizedStr !== value) {

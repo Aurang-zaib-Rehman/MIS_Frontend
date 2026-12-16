@@ -151,7 +151,7 @@ const DarjaFormModal: React.FC<DarjaFormModalProps> = ({
 
           <SecureInput
             label="Level Order (1-99)"
-            preset="numeric"
+            preset="integer"
             required
             min={1}
             max={99}

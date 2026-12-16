@@ -53,7 +53,7 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
     let parsedCapacity: number | null = null;
     if (capacity.trim() !== "") {
       const capCheck = validateAndSanitizeField(capacity, {
-        preset: "numeric",
+        preset: "integer",
         min: 1,
         max: 10000,
         label: "Capacity",
@@ -129,7 +129,7 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
 
           <SecureInput
             label="Capacity (Optional)"
-            preset="numeric"
+            preset="integer"
             min={1}
             max={10000}
             value={capacity}
