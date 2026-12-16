@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Alert from "@/components/ui/alert/Alert";
 import { SecureInput, SecureTextArea } from "@/components/security";
-import { validateAndSanitizeField } from "@/utils/security";
+import { formatPakistaniPhone, validateAndSanitizeField } from "@/utils/security";
 import { FormDateInput, ModalFooter } from "@/components/admin/common";
 import {
   getApiErrorMessage,
@@ -26,8 +26,12 @@ const StudentProfileTab: React.FC<StudentProfileTabProps> = ({
   const [admissionDate, setAdmissionDate] = useState(toIsoDateOnly(student.admissionDate));
   const [monthlyFee, setMonthlyFee] = useState(String(student.monthlyFee));
   const [cnicFormB, setCnicFormB] = useState(student.cnicFormB ?? "");
-  const [contactNumber, setContactNumber] = useState(student.contactNumber ?? "");
-  const [emergencyContact, setEmergencyContact] = useState(student.emergencyContact ?? "");
+  const [contactNumber, setContactNumber] = useState(
+    student.contactNumber ? formatPakistaniPhone(student.contactNumber) : "",
+  );
+  const [emergencyContact, setEmergencyContact] = useState(
+    student.emergencyContact ? formatPakistaniPhone(student.emergencyContact) : "",
+  );
   const [currentAddress, setCurrentAddress] = useState(student.currentAddress);
   const [permanentAddress, setPermanentAddress] = useState(student.permanentAddress ?? "");
   const [error, setError] = useState<string | null>(null);

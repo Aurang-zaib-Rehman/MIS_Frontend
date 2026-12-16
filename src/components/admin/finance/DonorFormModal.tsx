@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import Alert from "@/components/ui/alert/Alert";
 import { SecureInput, SecureTextArea } from "@/components/security";
-import { validateAndSanitizeField } from "@/utils/security";
+import { formatPakistaniPhone, validateAndSanitizeField } from "@/utils/security";
 import { FormSelect, ModalFooter } from "@/components/admin/common";
 import {
   createDonor,
@@ -43,7 +43,9 @@ const DonorFormModal: React.FC<DonorFormModalProps> = ({
       if (editingDonor) {
         setDonorName(editingDonor.donorName);
         setDonorType(editingDonor.donorType);
-        setContact(editingDonor.contact ?? "");
+        setContact(
+          editingDonor.contact ? formatPakistaniPhone(editingDonor.contact) : "",
+        );
         setAddress(editingDonor.address ?? "");
       } else {
         setDonorName("");
@@ -62,7 +64,7 @@ const DonorFormModal: React.FC<DonorFormModalProps> = ({
     e.preventDefault();
     setFormError(null);
     const nameCheck = validateAndSanitizeField(donorName, {
-      preset: "personName",
+      preset: donorType === "Individual" ? "personName" : "plainText",
       required: true,
       minLength: 2,
       maxLength: 150,
@@ -123,7 +125,7 @@ const DonorFormModal: React.FC<DonorFormModalProps> = ({
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <SecureInput
           label="Donor Name"
-          preset="personName"
+          preset={donorType === "Individual" ? "personName" : "plainText"}
           maxLength={150}
           required
           value={donorName}

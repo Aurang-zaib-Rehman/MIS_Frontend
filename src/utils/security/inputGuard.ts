@@ -10,6 +10,8 @@
  * - Prototype pollution (__proto__, constructor, prototype)
  */
 
+import { formatPakistaniPhone } from "./inputMasks";
+
 export type InputPreset =
   | "plainText"
   | "multilineText"
@@ -407,11 +409,18 @@ export function validateAndSanitizeField(
     }
   }
 
-  const sanitized = sanitizeString(rawString, {
+  const rawSanitized = sanitizeString(rawString, {
     maxLength: undefined, // check length before truncating so user gets clear feedback
     allowNewlines: presetCfg.allowNewlines,
     trim: shouldTrim,
   });
+
+  const sanitized =
+    preset === "pkPhone" &&
+    rawSanitized.length > 0 &&
+    /^[0-9+\-\s]+$/.test(rawSanitized)
+      ? formatPakistaniPhone(rawSanitized)
+      : rawSanitized;
 
   if (rule.required && sanitized.length === 0) {
     return {

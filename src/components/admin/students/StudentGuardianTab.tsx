@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Button from "@/components/ui/button/Button";
 import Alert from "@/components/ui/alert/Alert";
 import { SecureInput, SecureTextArea } from "@/components/security";
-import { validateAndSanitizeField } from "@/utils/security";
+import { formatPakistaniPhone, validateAndSanitizeField } from "@/utils/security";
 import {
   getApiErrorMessage,
   updateStudentGuardian,
@@ -22,7 +22,11 @@ const StudentGuardianTab: React.FC<StudentGuardianTabProps> = ({
   const [mode, setMode] = useState<"edit" | "change">("edit");
   const [fullName, setFullName] = useState(student.guardian.fullName);
   const [relationship, setRelationship] = useState(student.guardian.relationship);
-  const [contactNumber, setContactNumber] = useState(student.guardian.contactNumber);
+  const [contactNumber, setContactNumber] = useState(
+    student.guardian.contactNumber
+      ? formatPakistaniPhone(student.guardian.contactNumber)
+      : "",
+  );
   const [occupation, setOccupation] = useState(student.guardian.occupation ?? "");
   const [address, setAddress] = useState(student.guardian.address ?? "");
   const [error, setError] = useState<string | null>(null);

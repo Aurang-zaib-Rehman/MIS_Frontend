@@ -3,6 +3,7 @@ import { Modal } from "@/components/ui/modal";
 import Alert from "@/components/ui/alert/Alert";
 import Checkbox from "@/components/form/input/Checkbox";
 import { SecureInput, SecureTextArea } from "@/components/security";
+import { formatPakistaniPhone } from "@/utils/security";
 import { FormDateInput, ModalFooter } from "@/components/admin/common";
 import {
   createStaff,
@@ -34,7 +35,9 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
   const [form, setForm] = useState<StaffFormValues>({
     fullName: editingStaff?.fullName ?? "",
     cnic: editingStaff?.cnic ?? "",
-    contactNumber: editingStaff?.contactNumber ?? "",
+    contactNumber: editingStaff?.contactNumber
+      ? formatPakistaniPhone(editingStaff.contactNumber)
+      : "",
     designation: editingStaff?.designation ?? "",
     basicSalary: editingStaff ? String(editingStaff.basicSalary) : "",
     hireDate: editingStaff
