@@ -20,6 +20,7 @@ export {
 
 export {
   filterAlphabeticName,
+  filterAlphabeticText,
   formatPakistaniCnic,
   formatPakistaniPhone,
   filterIntegerInput,

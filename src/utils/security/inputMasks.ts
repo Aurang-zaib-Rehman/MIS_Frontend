@@ -9,6 +9,14 @@ export function filterAlphabeticName(raw: string): string {
 }
 
 /**
+ * Allows Latin and Urdu/Arabic letters, spaces, and standard title punctuation
+ * (.,()'-/), while blocking all digits (0-9) and invalid symbols.
+ */
+export function filterAlphabeticText(raw: string): string {
+  return raw.replace(/[^A-Za-z\u0600-\u06FF\s.,()\-/' ]/g, "");
+}
+
+/**
  * Formats digits into Pakistani CNIC format: XXXXX-XXXXXXX-X (max 13 digits).
  */
 export function formatPakistaniCnic(raw: string): string {
@@ -93,6 +101,9 @@ export function applyInputMask(
 ): string {
   if (options.alphabeticOnly || preset === "personName") {
     return filterAlphabeticName(raw);
+  }
+  if (preset === "alphabeticText") {
+    return filterAlphabeticText(raw);
   }
   if (preset === "cnic") {
     return formatPakistaniCnic(raw);

@@ -14,6 +14,7 @@ export type InputPreset =
   | "plainText"
   | "multilineText"
   | "personName"
+  | "alphabeticText"
   | "cnic"
   | "phone"
   | "pkPhone"
@@ -86,6 +87,13 @@ export const INPUT_PRESET_DEFAULTS: Record<InputPreset, PresetConfig> = {
     patternMessage:
       "must contain only letters, spaces, dots, hyphens, or apostrophes",
   },
+  alphabeticText: {
+    maxLength: 200,
+    allowNewlines: false,
+    pattern: /^[\p{L}\s.,()\-/']+$/u,
+    patternMessage:
+      "must contain only letters, spaces, and standard punctuation (no numbers)",
+  },
   cnic: {
     maxLength: 15,
     minLength: 15,
@@ -156,6 +164,8 @@ const DEFAULT_SKIP_PAYLOAD_KEYS = new Set([
   "newpassword",
   "confirmpassword",
   "password_hash",
+  "profilepicture",
+  "filedataurl",
 ]);
 
 // Unicode bidirectional overrides and zero-width spoofing codepoints

@@ -45,7 +45,7 @@ export function validateStaffForm(
   if (!phone.valid) errors.contactNumber = phone.error ?? "Invalid phone.";
 
   const desig = validateAndSanitizeField(values.designation, {
-    preset: "plainText",
+    preset: "alphabeticText",
     required: true,
     minLength: 1,
     maxLength: 100,
@@ -70,7 +70,7 @@ export function validateStaffForm(
   let qualification: string | null = null;
   if (values.qualification.trim() !== "") {
     const q = validateAndSanitizeField(values.qualification, {
-      preset: "plainText",
+      preset: "alphabeticText",
       maxLength: 200,
       label: "Qualification",
     });

@@ -1,13 +1,20 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import Alert from "@/components/ui/alert/Alert";
 import Checkbox from "@/components/form/input/Checkbox";
-import { SecureInput } from "@/components/security";
+import { SecureFileUpload, SecureInput } from "@/components/security";
 import { ModalFooter } from "@/components/admin/common";
+import type { FileValidationRule } from "@/utils/security";
+import {
+  MAX_CERTIFICATE_BYTES,
+  prepareDocumentDataUrl,
+} from "@/utils/imageCompress";
 import {
   createStudent,
   getApiErrorMessage,
+  type AcademicSession,
   type CreatedAccountSummary,
+  type Darja,
   type Department,
 } from "@/services/admin";
 import AdmitStudentFields from "./AdmitStudentFields";
@@ -18,10 +25,19 @@ import {
   type AdmitFormValues,
 } from "./admitStudentValidation";
 
+const CERTIFICATE_RULE: FileValidationRule = {
+  allowedMimeTypes: ["application/pdf", "image/jpeg", "image/png"],
+  allowedExtensions: [".pdf", ".jpg", ".jpeg", ".png"],
+  maxBytes: MAX_CERTIFICATE_BYTES,
+  label: "PDF, JPG, or PNG certificate (max 1.5 MB)",
+};
+
 interface AdmitStudentModalProps {
   isOpen: boolean;
   onClose: () => void;
   departments: Department[];
+  darjas: Darja[];
+  sessions: AcademicSession[];
   onAdmitted: (
     message: string,
     created?: { fullName: string; account: CreatedAccountSummary } | null,
@@ -32,11 +48,18 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
   isOpen,
   onClose,
   departments,
+  darjas,
+  sessions,
   onAdmitted,
 }) => {
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.status === "Active") ?? null,
+    [sessions],
+  );
   const [values, setValues] = useState<AdmitFormValues>(() =>
     createInitialAdmitValues(departments[0] ? String(departments[0].id) : ""),
   );
+  const [certificateFile, setCertificateFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -68,7 +91,19 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await createStudent(result.payload);
+      const payload = { ...result.payload };
+      if (payload.darjaId && activeSession) {
+        payload.sessionId = activeSession.id;
+      }
+      if (certificateFile) {
+        const fileDataUrl = await prepareDocumentDataUrl(certificateFile);
+        payload.previousCertificate = {
+          documentType: "Previous Certificate",
+          fileDataUrl,
+        };
+      }
+
+      const res = await createStudent(payload);
       const msg = res.guardianReused
         ? `${res.message} Existing guardian linked.`
         : res.message;
@@ -104,8 +139,38 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
         )}
 
         <div className="mt-5 space-y-5">
-          <AdmitStudentFields values={values} errors={errors} departments={departments} disabled={isSubmitting} onChange={setField} />
-          <AdmitGuardianFields values={values} errors={errors} disabled={isSubmitting} onChange={setField} />
+          <AdmitStudentFields
+            values={values}
+            errors={errors}
+            departments={departments}
+            darjas={darjas}
+            hasActiveSession={Boolean(activeSession)}
+            disabled={isSubmitting}
+            onChange={setField}
+          />
+          <AdmitGuardianFields
+            values={values}
+            errors={errors}
+            disabled={isSubmitting}
+            onChange={setField}
+          />
+
+          <div className="space-y-3 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+            <h5 className="text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+              3. Previous Certificate (Optional)
+            </h5>
+            <SecureFileUpload
+              label="Previous School or Madrassa Certificate"
+              customRule={CERTIFICATE_RULE}
+              disabled={isSubmitting}
+              hint="PDF, JPG, or PNG up to 1.5 MB"
+              onFileValidated={(file) => {
+                setCertificateFile(file);
+                if (file && formError) setFormError(null);
+              }}
+              onValidationError={(msg) => setFormError(msg)}
+            />
+          </div>
 
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-800/40">
             <div className="flex items-center gap-3">

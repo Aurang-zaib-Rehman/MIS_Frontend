@@ -1,13 +1,15 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { SecureInput, SecureTextArea } from "@/components/security";
 import { FormDateInput, FormSelect } from "@/components/admin/common";
-import type { Department } from "@/services/admin";
+import type { Darja, Department } from "@/services/admin";
 import type { AdmitFormValues } from "./admitStudentValidation";
 
 interface AdmitStudentFieldsProps {
   values: AdmitFormValues;
   errors: Record<string, string>;
   departments: Department[];
+  darjas: Darja[];
+  hasActiveSession: boolean;
   disabled: boolean;
   onChange: <K extends keyof AdmitFormValues>(key: K, val: AdmitFormValues[K]) => void;
 }
@@ -16,13 +18,37 @@ const AdmitStudentFields: React.FC<AdmitStudentFieldsProps> = ({
   values,
   errors,
   departments,
+  darjas,
+  hasActiveSession,
   disabled,
   onChange,
 }) => {
-  const deptOptions = departments.map((d) => ({
-    value: String(d.id),
-    label: d.name,
-  }));
+  const deptOptions = useMemo(
+    () => departments.map((d) => ({ value: String(d.id), label: d.name })),
+    [departments],
+  );
+
+  const filteredDarjas = useMemo(() => {
+    const deptId = Number(values.departmentId);
+    if (!deptId) return [];
+    return darjas
+      .filter((d) => d.departmentId === deptId)
+      .sort((a, b) => a.levelOrder - b.levelOrder);
+  }, [darjas, values.departmentId]);
+
+  const darjaOptions = useMemo(
+    () =>
+      filteredDarjas.map((d) => ({
+        value: String(d.id),
+        label: `${d.name} (Level ${d.levelOrder})`,
+      })),
+    [filteredDarjas],
+  );
+
+  const handleDepartmentChange = (nextDeptId: string) => {
+    onChange("departmentId", nextDeptId);
+    onChange("darjaId", "");
+  };
 
   return (
     <div className="space-y-4 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
@@ -35,15 +61,35 @@ const AdmitStudentFields: React.FC<AdmitStudentFieldsProps> = ({
         <SecureInput label="Full Name" preset="personName" required minLength={2} maxLength={150} value={values.fullName} onValueChange={(v) => onChange("fullName", v)} error={errors.fullName} placeholder="e.g. Muhammad Bilal" disabled={disabled} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormDateInput label="Date of Birth" required value={values.dateOfBirth} onChange={(v) => onChange("dateOfBirth", v)} error={errors.dateOfBirth} disabled={disabled} />
         <FormDateInput label="Admission Date" required value={values.admissionDate} onChange={(v) => onChange("admissionDate", v)} error={errors.admissionDate} disabled={disabled} />
-        <FormSelect label="Department" required value={values.departmentId} onChange={(v) => onChange("departmentId", v)} options={deptOptions} emptyOptionLabel="Select department" error={errors.departmentId} disabled={disabled} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormSelect label="Department" required value={values.departmentId} onChange={handleDepartmentChange} options={deptOptions} emptyOptionLabel="Select department" error={errors.departmentId} disabled={disabled} />
+        <FormSelect
+          label="Darja (Optional Initial Enrollment)"
+          value={values.darjaId}
+          onChange={(v) => onChange("darjaId", v)}
+          options={darjaOptions}
+          emptyOptionLabel={
+            !values.departmentId
+              ? "Select department first"
+              : !hasActiveSession
+                ? "Activate a session to enroll"
+                : darjaOptions.length === 0
+                  ? "No Darjas in this department"
+                  : "Select Darja (Optional)"
+          }
+          error={errors.darjaId}
+          disabled={disabled || !values.departmentId || !hasActiveSession || darjaOptions.length === 0}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SecureInput label="Monthly Fee (PKR)" preset="decimal" min={0} max={99999999.99} value={values.monthlyFee} onValueChange={(v) => onChange("monthlyFee", v)} error={errors.monthlyFee} placeholder="0" disabled={disabled} />
-        <SecureInput label="CNIC / Form-B (Optional)" preset="cnic" value={values.cnicFormB} onValueChange={(v) => onChange("cnicFormB", v)} error={errors.cnicFormB} placeholder="17301-1234567-1" disabled={disabled} />
+        <SecureInput label="Student CNIC / Form-B (Optional)" preset="cnic" value={values.cnicFormB} onValueChange={(v) => onChange("cnicFormB", v)} error={errors.cnicFormB} placeholder="17301-1234567-1" disabled={disabled} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

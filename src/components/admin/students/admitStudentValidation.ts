@@ -7,6 +7,7 @@ export interface AdmitFormValues {
   dateOfBirth: string;
   admissionDate: string;
   departmentId: string;
+  darjaId: string;
   monthlyFee: string;
   cnicFormB: string;
   contactNumber: string;
@@ -31,6 +32,7 @@ export function createInitialAdmitValues(defaultDepartmentId: string): AdmitForm
     dateOfBirth: "",
     admissionDate: getLocalIsoDate(),
     departmentId: defaultDepartmentId,
+    darjaId: "",
     monthlyFee: "0",
     cnicFormB: "",
     contactNumber: "",
@@ -177,6 +179,7 @@ export function validateAdmitForm(values: AdmitFormValues): {
         occupation: gOcc,
         address: gAddr,
       },
+      darjaId: values.darjaId ? Number(values.darjaId) : undefined,
       createAccount: values.createAccount,
       email,
       password,

@@ -27,6 +27,31 @@ export interface StudentGuardianSummary {
   fullName: string;
   relationship: string;
   contactNumber: string;
+  occupation: string | null;
+  address: string | null;
+}
+
+export interface StudentCurrentEnrollmentSummary {
+  id: number;
+  darjaId: number;
+  darjaName: string;
+  sessionId: number;
+  sessionName: string;
+  enrollmentDate: string;
+}
+
+export interface StudentDocumentRecord {
+  id: number;
+  studentId: number;
+  documentType: string;
+  fileDataUrl: string;
+  uploadedBy: number | null;
+  uploadedAt: string;
+}
+
+export interface UploadStudentDocumentPayload {
+  documentType?: string;
+  fileDataUrl: string;
 }
 
 export interface StudentRecord {
@@ -44,6 +69,7 @@ export interface StudentRecord {
   status: StudentStatus;
   profilePicture: string | null;
   department: { id: number; name: string };
+  currentEnrollment?: StudentCurrentEnrollmentSummary | null;
   guardian: StudentGuardianSummary;
   account: LinkedAccountSummary | null;
 }
@@ -82,6 +108,9 @@ export interface GuardianInputPayload {
 export interface CreateStudentPayload {
   student: CreateStudentDetailsPayload;
   guardian: GuardianInputPayload;
+  darjaId?: number;
+  sessionId?: number;
+  previousCertificate?: UploadStudentDocumentPayload | null;
   createAccount?: boolean;
   email?: string;
   username?: string;
@@ -191,5 +220,26 @@ export async function changeStudentGuardian(id: number, guardian: GuardianInputP
     student: res.data.student,
     guardianReused: Boolean(res.data.guardianReused),
     message: res.message ?? "Guardian updated.",
+  };
+}
+
+export async function listStudentDocuments(id: number): Promise<StudentDocumentRecord[]> {
+  const res = await apiClient.get<RawResponse<StudentDocumentRecord[]>>(
+    `/api/students/${id}/documents`,
+  );
+  return res.data ?? [];
+}
+
+export async function uploadStudentDocument(
+  id: number,
+  payload: UploadStudentDocumentPayload,
+) {
+  const res = await apiClient.post<RawResponse<StudentDocumentRecord>>(
+    `/api/students/${id}/documents`,
+    payload,
+  );
+  return {
+    data: res.data,
+    message: res.message ?? "Document uploaded.",
   };
 }

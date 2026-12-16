@@ -238,6 +238,8 @@ const StudentsManagementPage: React.FC = () => {
         isOpen={admitModal.isOpen}
         onClose={admitModal.closeModal}
         departments={departments}
+        darjas={darjas}
+        sessions={sessions}
         onAdmitted={(msg, created) => {
           reloadAll(msg);
           if (created?.account.tempPassword) {

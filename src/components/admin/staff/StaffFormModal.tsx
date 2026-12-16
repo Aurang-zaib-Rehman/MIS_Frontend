@@ -123,7 +123,7 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SecureInput label="Contact Number" preset="pkPhone" required value={form.contactNumber} onValueChange={(v) => setField("contactNumber", v)} error={errors.contactNumber} placeholder="0300-1234567" disabled={isSubmitting} />
-            <SecureInput label="Designation" preset="plainText" required minLength={1} maxLength={100} value={form.designation} onValueChange={(v) => setField("designation", v)} error={errors.designation} placeholder="e.g. Senior Mudarris" disabled={isSubmitting} />
+            <SecureInput label="Designation" preset="alphabeticText" required minLength={1} maxLength={100} value={form.designation} onValueChange={(v) => setField("designation", v)} error={errors.designation} placeholder="e.g. Senior Mudarris" disabled={isSubmitting} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -131,7 +131,7 @@ const StaffFormModal: React.FC<StaffFormModalProps> = ({
             <FormDateInput label="Hire Date" required value={form.hireDate} onChange={(v) => setField("hireDate", v)} error={errors.hireDate} disabled={isSubmitting} />
           </div>
 
-          <SecureInput label="Qualification (Optional)" preset="plainText" maxLength={200} value={form.qualification} onValueChange={(v) => setField("qualification", v)} error={errors.qualification} placeholder="e.g. Shahadat-ul-Aalamiyyah" disabled={isSubmitting} />
+          <SecureInput label="Qualification (Optional)" preset="alphabeticText" maxLength={200} value={form.qualification} onValueChange={(v) => setField("qualification", v)} error={errors.qualification} placeholder="e.g. Shahadat-ul-Aalamiyyah" disabled={isSubmitting} />
           <SecureTextArea label="Address (Optional)" maxLength={500} rows={2} value={form.address} onValueChange={(v) => setField("address", v)} error={errors.address} placeholder="Residential address..." disabled={isSubmitting} />
 
           {!editingStaff && (

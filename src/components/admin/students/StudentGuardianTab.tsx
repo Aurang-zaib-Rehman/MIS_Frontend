@@ -23,8 +23,8 @@ const StudentGuardianTab: React.FC<StudentGuardianTabProps> = ({
   const [fullName, setFullName] = useState(student.guardian.fullName);
   const [relationship, setRelationship] = useState(student.guardian.relationship);
   const [contactNumber, setContactNumber] = useState(student.guardian.contactNumber);
-  const [occupation, setOccupation] = useState("");
-  const [address, setAddress] = useState("");
+  const [occupation, setOccupation] = useState(student.guardian.occupation ?? "");
+  const [address, setAddress] = useState(student.guardian.address ?? "");
   const [error, setError] = useState<string | null>(null);
   const [siblingNote, setSiblingNote] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -41,28 +41,26 @@ const StudentGuardianTab: React.FC<StudentGuardianTabProps> = ({
     const pCheck = validateAndSanitizeField(contactNumber, { preset: "pkPhone", required: true, label: "Phone" });
     if (!pCheck.valid) return setError(pCheck.error ?? "Invalid phone.");
 
-    const payload: {
-      fullName: string;
-      relationship: string;
-      contactNumber: string;
-      occupation?: string | null;
-      address?: string | null;
-    } = {
-      fullName: String(nCheck.sanitized),
-      relationship: String(rCheck.sanitized),
-      contactNumber: String(pCheck.sanitized),
-    };
-
+    let cleanOccupation: string | null = null;
     if (occupation.trim()) {
       const o = validateAndSanitizeField(occupation, { preset: "plainText", maxLength: 100, label: "Occupation" });
       if (!o.valid) return setError(o.error ?? "Invalid occupation.");
-      payload.occupation = String(o.sanitized);
+      cleanOccupation = String(o.sanitized);
     }
+    let cleanAddress: string | null = null;
     if (address.trim()) {
       const a = validateAndSanitizeField(address, { preset: "multilineText", maxLength: 500, label: "Address" });
       if (!a.valid) return setError(a.error ?? "Invalid address.");
-      payload.address = String(a.sanitized);
+      cleanAddress = String(a.sanitized);
     }
+
+    const payload = {
+      fullName: String(nCheck.sanitized),
+      relationship: String(rCheck.sanitized),
+      contactNumber: String(pCheck.sanitized),
+      occupation: cleanOccupation,
+      address: cleanAddress,
+    };
 
     setIsSaving(true);
     try {
@@ -111,10 +109,10 @@ const StudentGuardianTab: React.FC<StudentGuardianTabProps> = ({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SecureInput label="Phone" preset="pkPhone" required value={contactNumber} onValueChange={setContactNumber} placeholder="0300-1234567" disabled={isSaving} />
-            <SecureInput label="Occupation (Optional)" preset="plainText" maxLength={100} value={occupation} onValueChange={setOccupation} placeholder="Keep existing if blank" disabled={isSaving} />
+            <SecureInput label="Occupation (Optional)" preset="plainText" maxLength={100} value={occupation} onValueChange={setOccupation} placeholder="e.g. Business" disabled={isSaving} />
           </div>
 
-          <SecureTextArea label="Address (Optional)" maxLength={500} rows={2} value={address} onValueChange={setAddress} placeholder="Keep existing if blank" disabled={isSaving} />
+          <SecureTextArea label="Address (Optional)" maxLength={500} rows={2} value={address} onValueChange={setAddress} placeholder="Residential address..." disabled={isSaving} />
 
           <div className="flex justify-end">
             <Button type="submit" size="sm" disabled={isSaving}>

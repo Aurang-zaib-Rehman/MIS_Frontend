@@ -20,14 +20,16 @@ import {
 import StudentProfileTab from "./StudentProfileTab";
 import StudentGuardianTab from "./StudentGuardianTab";
 import StudentEnrollmentTab from "./StudentEnrollmentTab";
+import StudentDocumentsTab from "./StudentDocumentsTab";
 import StudentAccountExitTab from "./StudentAccountExitTab";
 
-type DetailsTabKey = "profile" | "guardian" | "enrollment" | "account";
+type DetailsTabKey = "profile" | "guardian" | "enrollment" | "documents" | "account";
 
 const DETAILS_TABS: TabOption<DetailsTabKey>[] = [
   { key: "profile", label: "Profile" },
   { key: "guardian", label: "Guardian" },
   { key: "enrollment", label: "Darja Enrollment" },
+  { key: "documents", label: "Documents" },
   { key: "account", label: "Account & Exit" },
 ];
 
@@ -150,13 +152,20 @@ const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
 
         {activeTab === "guardian" && (
           <StudentGuardianTab
-            key={student.guardian.id}
+            key={`${student.id}-${student.guardian.id}-${student.guardian.occupation ?? ""}-${student.guardian.address ?? ""}`}
             student={student}
             onUpdated={(updated, msg) => {
               setStudent(updated);
               setBannerSuccess(msg);
               onDirectoryChanged();
             }}
+          />
+        )}
+
+        {activeTab === "documents" && (
+          <StudentDocumentsTab
+            student={student}
+            onUploaded={(msg) => setBannerSuccess(msg)}
           />
         )}
 
