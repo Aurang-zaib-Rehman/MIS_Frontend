@@ -27,11 +27,13 @@ import {
   formatCurrency,
   formatDisplayDate,
   getApiErrorMessage,
+  listCourses,
   listDarjas,
   listDepartments,
   listSessions,
   listStudents,
   type AcademicSession,
+  type Course,
   type Darja,
   type Department,
   type PaginationMeta,
@@ -53,6 +55,7 @@ const StudentsManagementPage: React.FC = () => {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [darjas, setDarjas] = useState<Darja[]>([]);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
 
   const [students, setStudents] = useState<StudentRecord[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
@@ -78,12 +81,18 @@ const StudentsManagementPage: React.FC = () => {
 
   useEffect(() => {
     let active = true;
-    Promise.all([listDepartments(), listDarjas(), listSessions()])
-      .then(([depts, dj, sess]) => {
+    Promise.all([
+      listDepartments(),
+      listDarjas(),
+      listSessions(),
+      listCourses({ status: "Active" }),
+    ])
+      .then(([depts, dj, sess, activeCourses]) => {
         if (active) {
           setDepartments(depts);
           setDarjas(dj);
           setSessions(sess);
+          setCourses(activeCourses);
         }
       })
       .catch((err: unknown) => {
@@ -240,6 +249,7 @@ const StudentsManagementPage: React.FC = () => {
         departments={departments}
         darjas={darjas}
         sessions={sessions}
+        courses={courses}
         onAdmitted={(msg, created) => {
           reloadAll(msg);
           if (created?.account.tempPassword) {
@@ -249,7 +259,7 @@ const StudentsManagementPage: React.FC = () => {
       />
 
       {selectedStudent && (
-        <StudentDetailsModal key={selectedStudent.id} student={selectedStudent} darjas={darjas} sessions={sessions} onClose={() => setSelectedStudent(null)} onDirectoryChanged={reloadAll} onShowCredentials={setCredentials} />
+        <StudentDetailsModal key={selectedStudent.id} student={selectedStudent} darjas={darjas} sessions={sessions} courses={courses} onClose={() => setSelectedStudent(null)} onDirectoryChanged={reloadAll} onShowCredentials={setCredentials} />
       )}
 
       <OneTimeCredentialsModal credentials={credentials} onClose={() => setCredentials(null)} />

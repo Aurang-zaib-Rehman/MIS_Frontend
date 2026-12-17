@@ -1,14 +1,16 @@
 import React, { useMemo } from "react";
 import { SecureInput, SecureTextArea } from "@/components/security";
 import { FormDateInput, FormSelect } from "@/components/admin/common";
-import type { Darja, Department } from "@/services/admin";
+import type { Course, Darja, Department } from "@/services/admin";
 import type { AdmitFormValues } from "./admitStudentValidation";
+import DarjaCoursesPreview from "./DarjaCoursesPreview";
 
 interface AdmitStudentFieldsProps {
   values: AdmitFormValues;
   errors: Record<string, string>;
   departments: Department[];
   darjas: Darja[];
+  courses: Course[];
   hasActiveSession: boolean;
   disabled: boolean;
   onChange: <K extends keyof AdmitFormValues>(key: K, val: AdmitFormValues[K]) => void;
@@ -19,6 +21,7 @@ const AdmitStudentFields: React.FC<AdmitStudentFieldsProps> = ({
   errors,
   departments,
   darjas,
+  courses,
   hasActiveSession,
   disabled,
   onChange,
@@ -87,6 +90,14 @@ const AdmitStudentFields: React.FC<AdmitStudentFieldsProps> = ({
           disabled={disabled || !values.departmentId || !hasActiveSession || darjaOptions.length === 0}
         />
       </div>
+
+      {Number(values.darjaId) > 0 && (
+        <DarjaCoursesPreview
+          darjaId={Number(values.darjaId)}
+          courses={courses}
+          mode="admission"
+        />
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SecureInput label="Monthly Fee (PKR)" preset="decimal" min={0} max={99999999.99} value={values.monthlyFee} onValueChange={(v) => onChange("monthlyFee", v)} error={errors.monthlyFee} placeholder="0" disabled={disabled} />

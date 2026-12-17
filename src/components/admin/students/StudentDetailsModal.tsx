@@ -14,6 +14,7 @@ import {
   getApiErrorMessage,
   getStudent,
   type AcademicSession,
+  type Course,
   type Darja,
   type StudentRecord,
 } from "@/services/admin";
@@ -37,6 +38,7 @@ interface StudentDetailsModalProps {
   student: StudentRecord;
   darjas: Darja[];
   sessions: AcademicSession[];
+  courses: Course[];
   onClose: () => void;
   onDirectoryChanged: (message?: string) => void;
   onShowCredentials: (creds: OneTimeCredentialsData) => void;
@@ -46,6 +48,7 @@ const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
   student: initialStudent,
   darjas,
   sessions,
+  courses,
   onClose,
   onDirectoryChanged,
   onShowCredentials,
@@ -174,6 +177,7 @@ const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
             student={student}
             darjas={darjas}
             sessions={sessions}
+            courses={courses}
             onSuccess={(msg) => {
               setBannerSuccess(msg);
               onDirectoryChanged();

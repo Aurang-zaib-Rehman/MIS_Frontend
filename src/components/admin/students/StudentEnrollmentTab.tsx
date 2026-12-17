@@ -17,15 +17,18 @@ import {
   listEnrollments,
   transferEnrollment,
   type AcademicSession,
+  type Course,
   type Darja,
   type EnrollmentRecord,
   type StudentRecord,
 } from "@/services/admin";
+import DarjaCoursesPreview from "./DarjaCoursesPreview";
 
 interface StudentEnrollmentTabProps {
   student: StudentRecord;
   darjas: Darja[];
   sessions: AcademicSession[];
+  courses: Course[];
   onSuccess: (message: string) => void;
 }
 
@@ -33,6 +36,7 @@ const StudentEnrollmentTab: React.FC<StudentEnrollmentTabProps> = ({
   student,
   darjas,
   sessions,
+  courses,
   onSuccess,
 }) => {
   const [enrollments, setEnrollments] = useState<EnrollmentRecord[]>([]);
@@ -116,6 +120,16 @@ const StudentEnrollmentTab: React.FC<StudentEnrollmentTabProps> = ({
   return (
     <div className="space-y-5">
       {error && <Alert variant="error" title="Error" message={error} />}
+
+      {current && (
+        <DarjaCoursesPreview
+          darjaId={current.darja.id}
+          darjaName={current.darja.name}
+          sessionName={current.session.name}
+          courses={courses}
+          mode="enrollment"
+        />
+      )}
 
       {student.status === "Active" ? (
         <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-800/40">

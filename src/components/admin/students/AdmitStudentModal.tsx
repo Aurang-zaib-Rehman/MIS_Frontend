@@ -13,6 +13,7 @@ import {
   createStudent,
   getApiErrorMessage,
   type AcademicSession,
+  type Course,
   type CreatedAccountSummary,
   type Darja,
   type Department,
@@ -38,6 +39,7 @@ interface AdmitStudentModalProps {
   departments: Department[];
   darjas: Darja[];
   sessions: AcademicSession[];
+  courses: Course[];
   onAdmitted: (
     message: string,
     created?: { fullName: string; account: CreatedAccountSummary } | null,
@@ -50,6 +52,7 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
   departments,
   darjas,
   sessions,
+  courses,
   onAdmitted,
 }) => {
   const activeSession = useMemo(
@@ -155,6 +158,7 @@ const AdmitStudentModal: React.FC<AdmitStudentModalProps> = ({
             errors={errors}
             departments={departments}
             darjas={darjas}
+            courses={courses}
             hasActiveSession={Boolean(activeSession)}
             disabled={isSubmitting}
             onChange={setField}
