@@ -199,6 +199,7 @@ const WeeklyTimetableTab: React.FC<WeeklyTimetableTabProps> = ({
         darjas={darjas}
         courses={courses}
         rooms={rooms}
+        existingSlots={slots}
         onSaved={(msg) => { onSuccess(msg); setRefreshTick((t) => t + 1); }}
       />
 
