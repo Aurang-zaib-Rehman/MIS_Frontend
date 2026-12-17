@@ -86,7 +86,7 @@ export interface AuthSession {
   mustChangePassword?: boolean;
   lastLoginAt?: string | null;
   profilePicture?: string | null;
-  avatar: string;
+  avatar: string | null;
   loginTimestamp: number;
   token?: string;
   phoneNumber?: string;

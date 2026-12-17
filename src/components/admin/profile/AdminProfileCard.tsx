@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router";
 import { LockIcon, PencilIcon } from "@/icons";
 import ComponentCard from "@/components/common/ComponentCard";
+import UserAvatar from "@/components/common/UserAvatar";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
@@ -22,7 +23,7 @@ const AdminProfileCard: React.FC = () => {
 
   const profile = currentUser ?? data;
   const avatarSrc =
-    currentUser?.avatar || data?.avatar || "/images/user/muhtamim.jpeg";
+    currentUser?.profilePicture ?? data?.profilePicture ?? null;
 
   return (
     <div className="space-y-4">
@@ -49,13 +50,11 @@ const AdminProfileCard: React.FC = () => {
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-5 dark:border-gray-800">
                 <div className="flex items-center gap-4">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-2 ring-brand-500/20">
-                    <img
-                      src={avatarSrc}
-                      alt={profile.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                  <UserAvatar
+                    src={avatarSrc}
+                    name={profile.name}
+                    size="lg"
+                  />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-white/95">
@@ -85,7 +84,7 @@ const AdminProfileCard: React.FC = () => {
                       setPhotoModalOpen(true);
                     }}
                   >
-                    Edit Photo
+                    {avatarSrc ? "Edit Photo" : "Upload Photo"}
                   </Button>
                   <Link
                     to="/change-password"

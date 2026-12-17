@@ -9,6 +9,7 @@ import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { useAuth } from "@/context/AuthContext";
 import { LockIcon } from "@/icons";
+import UserAvatar from "../common/UserAvatar";
 import Badge from "../ui/badge/Badge";
 
 export default function UserDropdown() {
@@ -61,13 +62,12 @@ export default function UserDropdown() {
         onClick={toggleDropdown}
         className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400"
       >
-        <span className="me-3 h-11 w-11 overflow-hidden rounded-full ring-2 ring-brand-500/20">
-          <img
-            src={currentUser?.avatar || "/images/user/owner.png"}
-            alt={currentUser?.name || "User Avatar"}
-            className="h-full w-full object-cover"
-          />
-        </span>
+        <UserAvatar
+          src={currentUser?.profilePicture ?? currentUser?.avatar}
+          name={currentUser?.name}
+          size="md"
+          className="me-3"
+        />
 
         <span className="me-1 block text-theme-sm font-medium">
           {currentUser ? currentUser.name.split(" ")[0] : "Account"}

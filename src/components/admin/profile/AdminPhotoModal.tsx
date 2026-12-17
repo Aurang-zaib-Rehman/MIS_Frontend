@@ -72,7 +72,7 @@ const AdminPhotoModal: React.FC<AdminPhotoModalProps> = ({
       }
       setSelectedFile(null);
       onClose();
-      onSaved("Profile photo reset to default.");
+      onSaved(res.message ?? "Profile photo removed.");
     } finally {
       setIsSaving(false);
     }

@@ -132,11 +132,7 @@ function buildAuthSession(
     mustChangePassword: Boolean(rawUser.mustChangePassword),
     lastLoginAt,
     profilePicture,
-    avatar:
-      profilePicture ??
-      (role === "ADMIN"
-        ? "/images/user/muhtamim.jpeg"
-        : "/images/user/user-01.jpg"),
+    avatar: profilePicture,
     loginTimestamp: Date.now(),
     token,
   };
